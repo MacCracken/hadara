@@ -43,3 +43,42 @@
 ---
 
 *Last Updated: 2026-04-13*
+
+---
+
+## Moving the cyrius pin to 6.6.6
+
+**Current pin: `cyrius = "6.6.2"`** — four releases behind. Nothing must change first;
+this is a pin bump and a rebuild.
+
+**What was checked** (16 `.cyr` under `src/`; vendored `lib/` excluded):
+
+- **Windows write corruption: not a hadara exposure.** `O_APPEND` / `O_TRUNC` appear **42
+  times, all inside the vendored `lib/` fold, zero in `src/`**. hadara opens no files — no
+  `file_open` / `sys_open` / `file_read_all` / `file_exists` call site in `src/`. The 50
+  cultures are compiled-in data, not loaded from disk.
+- **No shape the new refusals catch.** Zero `struct` declarations in `src/`, so no
+  struct/vector copy, no by-value struct parameter, no struct-valued return, no top-level
+  struct call. No `async fn`, no `operator` fn, no SIMD-returning fn, no `var` inside a
+  top-level block (zero top-level `{` / `if (` / `while (` at column 0), no raw
+  `SYS_STATFS`, no `lib/regression.cyr` consumer, no `vec_*` of hadara's own, no duplicate
+  top-level global, no symlink in `lib/`.
+- **The 6.6.4 string-literal fix does NOT apply here — measured, not assumed.** 6.6.4 fixed
+  a literal of **64 KB or more** reading back from its second byte, silently, `rc=0`.
+  `src/seed.cyr` is a 127 KB wall of prose, which looks like the shape that hits it, but the
+  longest single literal in the whole repo is **146 bytes** (`src/hoosh.cyr`) — three orders
+  of magnitude under the threshold. No exposure.
+- **Platform:** CI is `ubuntu-latest` only, no `CYRIUS_TARGET_*` branch in `src/`.
+
+**What it gains:** 6.6.3's `#inline`-disarms-`#derive` fix, 6.6.5's aggregate-layout fix
+(silently wrong since 5.8.17) and the corrected ENTRY stack bases, and 6.6.6's nine new
+refusals. For a repo that is mostly data, the refusals are the value — they are a free audit
+of the 16 modules that shape it.
+
+**Verify after bumping:** `cyrius deps` → `cyrius build` → `cyrius test` →
+**regenerate `dist/hadara.cyr`** and confirm it is byte-identical apart from the version
+header. hadara emits fixed data; a content diff after a toolchain bump would mean codegen
+changed what the data says, and that is worth stopping for rather than tagging through.
+Bundle consumers (bhava, joshua, natya, jnana, kshetra, varna, itihas) compile
+`dist/hadara.cyr` with their own toolchain, so check it still builds under the oldest pin in
+that set before tagging.
