@@ -41,6 +41,19 @@ fn _len_mismatch(ptr, len) {
     return 0;
 }
 
+# _arr_mismatch — _len_mismatch summed over one (ptr, len) field of every
+# record in a seeded array of `count` records, `size` bytes each
+fn _arr_mismatch(base, count, size, ptr_off, len_off) {
+    var bad = 0;
+    var k = 0;
+    while (k < count) {
+        var r = base + k * size;
+        bad = bad + _len_mismatch(load64(r + ptr_off), load64(r + len_off));
+        k = k + 1;
+    }
+    return bad;
+}
+
 fn main() {
     alloc_init();
 
@@ -1047,6 +1060,53 @@ fn main() {
     assert_eq(culture_name_len(hadara_get(CID_VEDIC)), 11, "Vedic-Hindu name is 11 bytes");
     assert_eq(culture_name_len(hadara_get(CID_GREEK)), 13, "Ancient Greek name is 13 bytes");
     assert_eq(culture_language_len(hadara_get(CID_GREEK)), 13, "Ancient Greek language is 13 bytes");
+
+    # Sub-entity strings. Guards the 1.2.0 fix: ten figure roles and the
+    # "Egungun Festival" practice name were seeded one byte long, so each read
+    # its literal's NUL terminator into CLI, HTTP JSON and hoosh output. One
+    # figure role (Confucius) was one byte short.
+    var bad_practice = 0;
+    var bad_art = 0;
+    var bad_figure = 0;
+    var bad_text = 0;
+    var bad_artifact = 0;
+    si = 0;
+    while (si < hadara_len()) {
+        var ec = hadara_get(si);
+        var e_pp = culture_practices_ptr(ec);
+        var e_pn = culture_practices_count(ec);
+        bad_practice = bad_practice + _arr_mismatch(e_pp, e_pn, PRACTICE_SIZE, PRACTICE_NAME_PTR, PRACTICE_NAME_LEN);
+        bad_practice = bad_practice + _arr_mismatch(e_pp, e_pn, PRACTICE_SIZE, PRACTICE_DESC_PTR, PRACTICE_DESC_LEN);
+        var e_ap = culture_art_forms_ptr(ec);
+        var e_an = culture_art_forms_count(ec);
+        bad_art = bad_art + _arr_mismatch(e_ap, e_an, ART_FORM_SIZE, ART_FORM_NAME_PTR, ART_FORM_NAME_LEN);
+        bad_art = bad_art + _arr_mismatch(e_ap, e_an, ART_FORM_SIZE, ART_FORM_DESC_PTR, ART_FORM_DESC_LEN);
+        var e_fp = culture_figures_ptr(ec);
+        var e_fn = culture_figures_count(ec);
+        bad_figure = bad_figure + _arr_mismatch(e_fp, e_fn, FIGURE_SIZE, FIGURE_NAME_PTR, FIGURE_NAME_LEN);
+        bad_figure = bad_figure + _arr_mismatch(e_fp, e_fn, FIGURE_SIZE, FIGURE_ROLE_PTR, FIGURE_ROLE_LEN);
+        var e_tp = culture_texts_ptr(ec);
+        var e_tn = culture_texts_count(ec);
+        bad_text = bad_text + _arr_mismatch(e_tp, e_tn, TEXT_SIZE, TEXT_TITLE_PTR, TEXT_TITLE_LEN);
+        bad_text = bad_text + _arr_mismatch(e_tp, e_tn, TEXT_SIZE, TEXT_AUTHOR_PTR, TEXT_AUTHOR_LEN);
+        bad_text = bad_text + _arr_mismatch(e_tp, e_tn, TEXT_SIZE, TEXT_DESC_PTR, TEXT_DESC_LEN);
+        var e_xp = culture_artifacts_ptr(ec);
+        var e_xn = culture_artifacts_count(ec);
+        bad_artifact = bad_artifact + _arr_mismatch(e_xp, e_xn, ARTIFACT_SIZE, ARTIFACT_NAME_PTR, ARTIFACT_NAME_LEN);
+        bad_artifact = bad_artifact + _arr_mismatch(e_xp, e_xn, ARTIFACT_SIZE, ARTIFACT_DESC_PTR, ARTIFACT_DESC_LEN);
+        si = si + 1;
+    }
+    assert_eq(bad_practice, 0, "all practice names/descs match their literal length");
+    assert_eq(bad_art, 0, "all art form names/descs match their literal length");
+    assert_eq(bad_figure, 0, "all figure names/roles match their literal length");
+    assert_eq(bad_text, 0, "all text titles/authors/descs match their literal length");
+    assert_eq(bad_artifact, 0, "all artifact names/descs match their literal length");
+    var hh_fig = culture_figures_ptr(hadara_get(CID_HIPHOP));
+    assert_eq(load64(hh_fig + FIGURE_ROLE_LEN), 54, "DJ Kool Herc role is 54 bytes");
+    var cn_fig = culture_figures_ptr(hadara_get(CID_CHINESE));
+    assert_eq(load64(cn_fig + FIGURE_ROLE_LEN), 61, "Confucius role is 61 bytes");
+    var yo_prac = culture_practices_ptr(hadara_get(CID_YORUBA)) + PRACTICE_SIZE;
+    assert_eq(load64(yo_prac + PRACTICE_NAME_LEN), 16, "Egungun Festival name is 16 bytes");
 
     prints("part 12: seed string lengths — PASS\n");
     prints("hadara: all tests passed\n");

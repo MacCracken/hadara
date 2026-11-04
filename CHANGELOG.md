@@ -6,6 +6,60 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-11-04
+
+### Added
+
+- **Test Part 12 covers sub-entity strings (8 assertions; 337 → 345).** It now also walks every
+  seeded practice, art form, figure, text and artifact. For each it checks that the stored
+  length of every name, description, role, title and author matches its string literal, and it
+  pins three of the values fixed below. Against the unfixed seed data it fails as expected (1
+  practice, 10 figures, plus the 3 pinned values).
+
+### Changed
+
+- **Cyrius pin `6.6.20` → `6.7.9`** (the 6.7.x language minor). No source change was needed. A
+  grep of `src/` and `tests/` found none of the constructs whose meaning changed between 6.7.0
+  and 6.7.9: a lone `!` (dropped before 6.7.3), the newly reserved words (`true`, `false`,
+  `const`, `trait`, `do`, `dyn`), a unary `-` or `~` on a constant before a literal operator
+  (rebound in 6.7.9), typed pointers, structs, `impl` or floats. The 6.7.9 build has no
+  warnings or new refusals. The lint gate is clean, all tests pass, and the 33 benchmarks are
+  within noise of 6.6.20.
+- **Output identity verified across the pin move.** Before the seed fix below, the CLI and HTTP
+  API produced byte-identical output under 6.6.20 and 6.7.9 (2,498 lines). The capture covered
+  all 50 ids for `info`, `lineage`, `influence`, `relations` and `context`, plus `list`,
+  `stats`, `at`, `search`, help, the missing-argument cases, an unknown command, and every HTTP
+  endpoint through `serve`. A live `ask` was not exercised, since it needs a hoosh gateway.
+  `dist/hadara.cyr` and `dist/hadara.deps` are also byte-identical apart from the version
+  header.
+- **Stdlib re-vendored from the 6.7.9 snapshot** (`cyrius lib sync --relock --full`). The
+  first build after the pin move re-locked `cyrius.lock` under the new pin but with the 6.6.20
+  files' hashes, so a plain `lib sync` refused (41 rows disagreed). `--relock` is the prescribed
+  fix when the pin really moved. `lib/` now matches the snapshot, all 113 lock rows match the
+  files on disk, and `cyrius deps --locked` passes. The 10 bundled libs that had drifted were
+  updated: ganita 1.2.15, niyama 1.1.0, sigil 3.13.11, sandhi 1.10.9, yukti 2.3.16,
+  patra 1.16.0, vani 1.2.10, mabda 4.2.0, sankoch 2.8.3 and yantra 1.0.10. hadara uses none of
+  them.
+- **`scripts/version-bump.sh` puts the new CHANGELOG stub below `## [Unreleased]`.** It
+  inserted before the first `## [` heading, which since 1.1.3 is `[Unreleased]`.
+
+### Fixed
+
+- **Eleven seeded sub-entity strings had a length off by one byte** (present since 1.0.0). These
+  are the `store64(… _PTR, "…")` / `store64(… _LEN, N)` pairs in `src/seed.cyr`, a pattern the
+  1.1.3 scan did not cover.
+  - **One byte too long (10).** The figure roles of DJ Kool Herc, KRS-One, Zoroaster, Socrates,
+    Laozi, Sundiata Keita, Ibn Khaldun, Sejong the Great and Padmasambhava, and Yoruba's
+    "Egungun Festival" practice. Each read its literal's NUL terminator into the output. That
+    put raw NUL bytes into `info` and `context` output, and made `/culture/{id}` return invalid
+    JSON for 9 cultures (ids 1, 3, 5, 9, 11, 13, 14, 15 and 26).
+  - **One byte short (1).** Confucius's role was cut off at "…ethics and governanc".
+
+  All 50 `/culture/{id}` responses now parse as JSON. A re-run of the full CLI and HTTP capture
+  changes exactly those 11 sections. A check of all 686 string literals in `seed.cyr` found only
+  two patterns that carry a separate length, and both are now scanned with 0 mismatches.
+  `seed.cyr` is outside `[lib].modules`, so `dist/hadara.cyr` is unchanged.
+
 ## [1.1.3] — 2026-11-04
 
 ### Added

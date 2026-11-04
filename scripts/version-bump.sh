@@ -12,10 +12,11 @@ DATE="$(date -u +%Y-%m-%d)"
 echo "$NEW_VERSION" > VERSION
 sed -i "s/\*\*Status\*\*: v[0-9][0-9.]*/**Status**: v${NEW_VERSION}/" CLAUDE.md
 
-# Prepend a CHANGELOG stub before the latest released section if absent.
+# Prepend a CHANGELOG stub before the latest released section if absent
+# (below `## [Unreleased]`, which stays at the top per Keep a Changelog).
 if ! grep -q "## \[${NEW_VERSION}\]" CHANGELOG.md; then
     awk -v v="$NEW_VERSION" -v d="$DATE" '
-        !done && /^## \[/ { print "## [" v "] — " d; print ""; print "### Changed"; print "- "; print ""; done=1 }
+        !done && /^## \[/ && !/^## \[Unreleased\]/ { print "## [" v "] — " d; print ""; print "### Changed"; print "- "; print ""; done=1 }
         { print }
     ' CHANGELOG.md > CHANGELOG.md.tmp && mv CHANGELOG.md.tmp CHANGELOG.md
 fi

@@ -24,7 +24,7 @@ cyrius deps && cyrius build src/main.cyr build/hadara
 ./build/hadara serve 8391              # HTTP JSON API
 
 # Test
-cyrius test tests/hadara.tcyr          # 337 assertions, 12 sections
+cyrius test tests/hadara.tcyr          # 345 assertions, 12 sections
 
 # Benchmark
 cyrius bench tests/hadara.bcyr         # 33 benchmarks

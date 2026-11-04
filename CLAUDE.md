@@ -8,8 +8,8 @@
 - **License**: GPL-3.0-only
 - **Language**: Cyrius (native, not ported from Rust)
 - **Version**: SemVer, version file at `VERSION` (manifest derives via `${file:VERSION}`)
-- **Toolchain**: Cyrius 6.6.20 (pinned in `cyrius.cyml` `[package].cyrius`)
-- **Status**: v1.1.3 — 50 cultures, 337 assertions, 33 benchmarks, CLI + HTTP + library + dist bundle
+- **Toolchain**: Cyrius 6.7.9 (pinned in `cyrius.cyml` `[package].cyrius`)
+- **Status**: v1.2.0 — 50 cultures, 345 assertions, 33 benchmarks, CLI + HTTP + library + dist bundle
 - **Genesis repo**: [agnosticos](https://github.com/MacCracken/agnosticos)
 - **Standards**: [First-Party Standards](https://github.com/MacCracken/agnosticos/blob/main/docs/development/applications/first-party-standards.md)
 - **Shared crates**: [shared-crates.md](https://github.com/MacCracken/agnosticos/blob/main/docs/development/applications/shared-crates.md)
@@ -100,7 +100,7 @@ cyrius distlib
 
 0. Read roadmap, CHANGELOG, and open issues — know what was intended before auditing what was built
 1. Build check: `cyrius deps && CYRIUS_DCE=1 cyrius build src/main.cyr build/hadara`
-2. Test sweep: `cyrius test tests/hadara.tcyr` — all 337 assertions pass
+2. Test sweep: `cyrius test tests/hadara.tcyr` — all 345 assertions pass
 3. Internal deep review — correctness (culture data accuracy vs. cited sources), completeness (all fields populated), relationships (graph consistency), consumer API correctness
 4. External research — are dates accurate? newer scholarship? missing cultures that consumers need?
 5. Build + test again — must be clean after review

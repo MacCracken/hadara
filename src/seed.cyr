@@ -230,14 +230,14 @@ fn hadara_seed_subentities() {
     store64(f + FIGURE_NAME_PTR, "DJ Kool Herc");
     store64(f + FIGURE_NAME_LEN, 12);
     store64(f + FIGURE_ROLE_PTR, "Originated hip-hop DJ style at 1520 Sedgwick Ave party");
-    store64(f + FIGURE_ROLE_LEN, 55);
+    store64(f + FIGURE_ROLE_LEN, 54);
     store64(f + FIGURE_ERA_START, 1955);
     store64(f + FIGURE_ERA_END, 0);
     f = hp_figs + FIGURE_SIZE;
     store64(f + FIGURE_NAME_PTR, "KRS-One");
     store64(f + FIGURE_NAME_LEN, 7);
     store64(f + FIGURE_ROLE_PTR, "Founded Temple of Hiphop, codified hip-hop as culture");
-    store64(f + FIGURE_ROLE_LEN, 54);
+    store64(f + FIGURE_ROLE_LEN, 53);
     store64(f + FIGURE_ERA_START, 1965);
     store64(f + FIGURE_ERA_END, 0);
     f = hp_figs + FIGURE_SIZE * 2;
@@ -262,7 +262,7 @@ fn hadara_seed_subentities() {
     store64(f + FIGURE_NAME_PTR, "Zoroaster");
     store64(f + FIGURE_NAME_LEN, 9);
     store64(f + FIGURE_ROLE_PTR, "Founded Zoroastrianism, composed the Gathas");
-    store64(f + FIGURE_ROLE_LEN, 44);
+    store64(f + FIGURE_ROLE_LEN, 43);
     store64(f + FIGURE_ERA_START, 0 - 1500);
     store64(f + FIGURE_ERA_END, 0 - 1000);
     hadara_set_figures(CID_PERSIAN, pe_figs, 2);
@@ -660,7 +660,7 @@ fn hadara_seed_subentities() {
     store64(f + FIGURE_NAME_PTR, "Socrates");
     store64(f + FIGURE_NAME_LEN, 8);
     store64(f + FIGURE_ROLE_PTR, "Founder of Western philosophy, dialectic method");
-    store64(f + FIGURE_ROLE_LEN, 48);
+    store64(f + FIGURE_ROLE_LEN, 47);
     store64(f + FIGURE_ERA_START, 0 - 470);
     store64(f + FIGURE_ERA_END, 0 - 399);
     f = gr_figs + FIGURE_SIZE;
@@ -754,14 +754,14 @@ fn hadara_seed_subentities() {
     store64(f + FIGURE_NAME_PTR, "Confucius");
     store64(f + FIGURE_NAME_LEN, 9);
     store64(f + FIGURE_ROLE_PTR, "Founded Confucianism, shaped East Asian ethics and governance");
-    store64(f + FIGURE_ROLE_LEN, 60);
+    store64(f + FIGURE_ROLE_LEN, 61);
     store64(f + FIGURE_ERA_START, 0 - 551);
     store64(f + FIGURE_ERA_END, 0 - 479);
     f = ch_figs + FIGURE_SIZE;
     store64(f + FIGURE_NAME_PTR, "Laozi");
     store64(f + FIGURE_NAME_LEN, 5);
     store64(f + FIGURE_ROLE_PTR, "Traditional author of Tao Te Ching, founded Daoism");
-    store64(f + FIGURE_ROLE_LEN, 51);
+    store64(f + FIGURE_ROLE_LEN, 50);
     store64(f + FIGURE_ERA_START, 0 - 600);
     store64(f + FIGURE_ERA_END, 0 - 500);
     hadara_set_figures(CID_CHINESE, ch_figs, 2);
@@ -1090,7 +1090,7 @@ fn hadara_seed_subentities_1b() {
     store64(f + FIGURE_NAME_PTR, "Sundiata Keita");
     store64(f + FIGURE_NAME_LEN, 14);
     store64(f + FIGURE_ROLE_PTR, "Founded Mali Empire, codified Manden Charter");
-    store64(f + FIGURE_ROLE_LEN, 45);
+    store64(f + FIGURE_ROLE_LEN, 44);
     store64(f + FIGURE_ERA_START, 1217);
     store64(f + FIGURE_ERA_END, 1255);
     f = wa_figs + FIGURE_SIZE;
@@ -1328,7 +1328,7 @@ fn hadara_seed_subentities_1b() {
     store64(f + FIGURE_NAME_PTR, "Ibn Khaldun");
     store64(f + FIGURE_NAME_LEN, 11);
     store64(f + FIGURE_ROLE_PTR, "Founded historiography and sociology, wrote Muqaddimah");
-    store64(f + FIGURE_ROLE_LEN, 55);
+    store64(f + FIGURE_ROLE_LEN, 54);
     store64(f + FIGURE_ERA_START, 1332);
     store64(f + FIGURE_ERA_END, 1406);
     f = ar_figs + FIGURE_SIZE;
@@ -1629,7 +1629,7 @@ fn hadara_seed_subentities_1b() {
     store64(f + FIGURE_NAME_PTR, "Sejong the Great");
     store64(f + FIGURE_NAME_LEN, 16);
     store64(f + FIGURE_ROLE_PTR, "Created Hangul alphabet, patron of science and culture");
-    store64(f + FIGURE_ROLE_LEN, 55);
+    store64(f + FIGURE_ROLE_LEN, 54);
     store64(f + FIGURE_ERA_START, 1397);
     store64(f + FIGURE_ERA_END, 1450);
     hadara_set_figures(CID_KOREAN, ko_figs, 1);
@@ -1640,7 +1640,7 @@ fn hadara_seed_subentities_1b() {
     store64(f + FIGURE_NAME_PTR, "Padmasambhava");
     store64(f + FIGURE_NAME_LEN, 13);
     store64(f + FIGURE_ROLE_PTR, "Brought Vajrayana Buddhism to Tibet, founded Nyingma school");
-    store64(f + FIGURE_ROLE_LEN, 60);
+    store64(f + FIGURE_ROLE_LEN, 59);
     store64(f + FIGURE_ERA_START, 700);
     store64(f + FIGURE_ERA_END, 800);
     hadara_set_figures(CID_TIBETAN, ti_figs, 1);
@@ -2217,7 +2217,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 1);
     p = yo_practices + PRACTICE_SIZE;
     store64(p + PRACTICE_NAME_PTR, "Egungun Festival");
-    store64(p + PRACTICE_NAME_LEN, 17);
+    store64(p + PRACTICE_NAME_LEN, 16);
     store64(p + PRACTICE_CATEGORY, PRACTICE_FESTIVAL);
     store64(p + PRACTICE_FREQUENCY, FREQ_ANNUAL);
     store64(p + PRACTICE_SACRED, 1);

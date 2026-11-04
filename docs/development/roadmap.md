@@ -100,6 +100,25 @@ applies from the cyrius version it names. Everything else that changes between t
     `src/main.cyr` (the same pair was also in `tests/hadara.bcyr`). They predate sakshi being a declared dep, and
     nothing in hadara calls them. Both were removed; the 6.6.20 build has no duplicate-fn warnings.
 
+## Cyrius pin at 6.7.9 ✓ (done in 1.2.0, 2026-11-04)
+
+The pin moved `6.6.20` → `6.7.9` with no source change. hadara is untyped integer code: it has no `!`, no
+`~`, no structs, `impl`, typed pointers or floats, and no identifiers that 6.7.x reserved. So none of the
+silent behaviour changes in 6.7.0–6.7.9 reach it, and the build has no warnings. All CLI and HTTP output
+(2,498 lines), `dist/hadara.cyr` and the benchmarks matched 6.6.20.
+
+**For the next pin move:** set `[package].cyrius`, then run `cyrius lib sync --relock --full` **before** any
+`cyrius build` or `cyrius deps`. Building first re-locks `cyrius.lock` under the new pin label but with the old
+files' hashes, after which a plain `lib sync` refuses every changed leaf (41 of them this time). Afterwards,
+`cyrius deps --locked` confirms that `lib/` and the lock agree.
+
+**Optional, adopt on demand (6.7.6 additions):**
+
+- [ ] CI: `cyrius deps` → `cyrius deps --locked`, so a stale `cyrius.lock` fails CI instead of being rewritten.
+- [ ] Move `assert` and `bench` from `[deps].stdlib` to a `[test] stdlib` list (test/bench compiles only).
+  `dist/hadara.deps` already lists only the 4 leaves the bundle needs, so this tidies the manifest rather
+  than consumers.
+
 ## Adopting cmdit (CLI parsing)
 
 hadara is a tier-2 ("verb tool") candidate from the 2026-06-25 ecosystem CLI review
@@ -142,7 +161,7 @@ It is the smallest of that tier: 12 positional-only verbs and **no flags**. **De
   CHANGELOG'd change. Typed positionals stay caller-side (`atoi`).
 
 **cyrius.cyml:** `[deps].stdlib` already has `args` and `io` and no `flags`; add the block below. No pin move is
-needed: the cmdit dist compiled on 6.6.2 (the pin is now 6.6.20; re-check at adoption). `main.cyr` is outside `[lib].modules`, so `dist/hadara.cyr` must
+needed: the cmdit dist compiled on 6.6.2 (the pin is now 6.7.9; re-check at adoption). `main.cyr` is outside `[lib].modules`, so `dist/hadara.cyr` must
 regenerate byte-identical, which CI's dist-is-current step checks.
 
 ```

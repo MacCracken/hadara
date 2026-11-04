@@ -27,7 +27,7 @@ src/
   hoosh.cyr         LLM context builder + ask endpoint
 
 tests/
-  hadara.tcyr       337 assertions across 12 test sections
+  hadara.tcyr       345 assertions across 12 test sections
   hadara.bcyr       33 benchmarks across 8 tiers
 
 docs/
