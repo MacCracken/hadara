@@ -8,8 +8,8 @@
 - **License**: GPL-3.0-only
 - **Language**: Cyrius (native, not ported from Rust)
 - **Version**: SemVer, version file at `VERSION` (manifest derives via `${file:VERSION}`)
-- **Toolchain**: Cyrius 6.7.9 (pinned in `cyrius.cyml` `[package].cyrius`)
-- **Status**: v1.2.0 — 50 cultures, 345 assertions, 33 benchmarks, CLI + HTTP + library + dist bundle
+- **Toolchain**: Cyrius 6.7.18 (pinned in `cyrius.cyml` `[package].cyrius`)
+- **Status**: v1.2.1 — 50 cultures, 345 assertions, 33 benchmarks, CLI + HTTP + library + dist bundle
 - **Genesis repo**: [agnosticos](https://github.com/MacCracken/agnosticos)
 - **Standards**: [First-Party Standards](https://github.com/MacCracken/agnosticos/blob/main/docs/development/applications/first-party-standards.md)
 - **Shared crates**: [shared-crates.md](https://github.com/MacCracken/agnosticos/blob/main/docs/development/applications/shared-crates.md)

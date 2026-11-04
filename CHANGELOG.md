@@ -6,6 +6,35 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.2.1] — 2026-11-04
+
+### Changed
+
+- **Cyrius pin `6.7.9` → `6.7.18`.** No source change was needed. cyrius's migration notes for
+  6.7.10–6.7.18 (about 6,700 lines) were reviewed in full against every stdlib call and construct
+  hadara uses. Nothing in them changes how hadara compiles or behaves. The constructs they do
+  touch are clean in hadara:
+  - every enum member ends in `;` (6.7.16 now refuses bare separators);
+  - every `syscall(1, …)` write passes a computed length (6.7.11's new write-length lint);
+  - no global is redeclared (the duplicate-symbol warnings of 6.7.12 and 6.7.14–15);
+  - there is no top-level `return` (6.7.11);
+  - no hadara fn collides with the stdlib names 6.7.10–6.7.18 add.
+
+  The build and lint are warning-free, and all 345 tests pass. The 33 benchmarks are within noise
+  of 6.7.9; the one consistent move is `registry/len`, 2 → 5 ns, below the harness's stated clock
+  resolution.
+- **Output identity verified.** All 2,498 lines of CLI and HTTP output (the same capture as
+  1.2.0) are byte-identical under 6.7.9 and 6.7.18. The `dist/hadara.cyr` body and
+  `dist/hadara.deps` are unchanged; only the version header moves.
+- **`cyrius.lock` is now the declared closure: 50 rows instead of the full 113-file
+  snapshot.** Since 6.7.13, `cyrius deps` on a fresh checkout vendors only what `[deps].stdlib`
+  resolves and drops lock rows for files not in `lib/`. The full-snapshot lock that 1.1.3 and
+  1.2.0 committed therefore failed `cyrius deps --locked` on a fresh checkout (63 differences),
+  and CI's `cyrius deps` rewrote it on every run. `lib/` is now vendored with
+  `rm -rf lib && cyrius deps`. Every vendored file is the 6.7.18 version, a fresh checkout passes
+  `--locked` and leaves the lock untouched, and the layout matches itihas and avatara. The roadmap
+  records this as the pin-move procedure.
+
 ## [1.2.0] — 2026-11-04
 
 ### Added

@@ -107,14 +107,36 @@ The pin moved `6.6.20` → `6.7.9` with no source change. hadara is untyped inte
 silent behaviour changes in 6.7.0–6.7.9 reach it, and the build has no warnings. All CLI and HTTP output
 (2,498 lines), `dist/hadara.cyr` and the benchmarks matched 6.6.20.
 
-**For the next pin move:** set `[package].cyrius`, then run `cyrius lib sync --relock --full` **before** any
-`cyrius build` or `cyrius deps`. Building first re-locks `cyrius.lock` under the new pin label but with the old
-files' hashes, after which a plain `lib sync` refuses every changed leaf (41 of them this time). Afterwards,
-`cyrius deps --locked` confirms that `lib/` and the lock agree.
+At 6.7.9 the lock was the full 113-file snapshot (`cyrius lib sync --relock --full`). 1.2.1 replaced that
+procedure; see the next section.
+
+## Cyrius pin at 6.7.18 ✓ (done in 1.2.1, 2026-11-04)
+
+The pin moved `6.7.9` → `6.7.18`, again with no source change. Four parallel reads of cyrius's
+`ecosystem-migration.md` §6.7.10–6.7.18 (about 6,700 lines), checked against hadara's call and construct
+inventory, found nothing that changes how hadara compiles or behaves. The 6.7.18 build and lint are
+warning-free. All 345 tests pass, the 2,498 lines of CLI and HTTP output are byte-identical to 6.7.9, the
+`dist/hadara.cyr` body is unchanged, and the benchmarks are within noise.
+
+**The lock is now the declared closure, not the full snapshot.** Since 6.7.13 (TL-9), `cyrius deps` on a
+fresh checkout vendors only what `[deps].stdlib` resolves (50 files) and drops every lock row for a file not in
+`lib/`. A full-snapshot lock (113 rows) therefore fails `cyrius deps --locked` on a fresh checkout, with 63
+differences, and CI's plain `cyrius deps` rewrote it on every run. The committed lock now has 50 rows. It is
+stable across a fresh checkout and matches the itihas and avatara convention.
+
+**For the next pin move** (tested from the committed 1.2.0 tree):
+
+1. Set `[package].cyrius`.
+2. `rm -rf lib && cyrius deps` (`lib/` is git-ignored). Do not use `lib sync --full`.
+3. `cyrius deps --locked` should then pass; commit `cyrius.lock` with the pin.
+
+Don't build first. Since 6.7.12 (TL-12), a stale `lib/` under a moved pin makes `deps`, `build` and `test` refuse
+with `cyrius.lock not re-locked: [package].cyrius moved …`.
 
 **Optional, adopt on demand (6.7.6 additions):**
 
 - [ ] CI: `cyrius deps` → `cyrius deps --locked`, so a stale `cyrius.lock` fails CI instead of being rewritten.
+  This is viable now that the lock is the closure: a fresh checkout passes `--locked`.
 - [ ] Move `assert` and `bench` from `[deps].stdlib` to a `[test] stdlib` list (test/bench compiles only).
   `dist/hadara.deps` already lists only the 4 leaves the bundle needs, so this tidies the manifest rather
   than consumers.
@@ -161,7 +183,7 @@ It is the smallest of that tier: 12 positional-only verbs and **no flags**. **De
   CHANGELOG'd change. Typed positionals stay caller-side (`atoi`).
 
 **cyrius.cyml:** `[deps].stdlib` already has `args` and `io` and no `flags`; add the block below. No pin move is
-needed: the cmdit dist compiled on 6.6.2 (the pin is now 6.7.9; re-check at adoption). `main.cyr` is outside `[lib].modules`, so `dist/hadara.cyr` must
+needed: the cmdit dist compiled on 6.6.2 (the pin is now 6.7.18; re-check at adoption). `main.cyr` is outside `[lib].modules`, so `dist/hadara.cyr` must
 regenerate byte-identical, which CI's dist-is-current step checks.
 
 ```
