@@ -3,10 +3,7 @@
 # Benchmarks covering: registry, queries, graph traversal, consumer APIs,
 # context generation, evolution tracking.
 
-# Stdlib auto-included via cyrius.cyml [deps]
-
-fn sakshi_span_enter(name, name_len) { return 0; }
-fn sakshi_span_exit() { return 0; }
+# Stdlib auto-included via cyrius.cyml [deps] (sakshi included — no local stubs)
 
 fn prints(s) { syscall(1, 1, s, strlen(s)); return 0; }
 fn to_cstr(s) {

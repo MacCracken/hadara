@@ -9,11 +9,7 @@
 #   hadara stats                   — corpus statistics
 #   hadara serve [port]            — HTTP JSON API on localhost
 
-# Stdlib auto-included via cyrius.cyml [deps]
-
-# Sakshi — tracing (stderr-only profile)
-fn sakshi_span_enter(name, name_len) { return 0; }
-fn sakshi_span_exit() { return 0; }
+# Stdlib auto-included via cyrius.cyml [deps] (sakshi included — no local stubs)
 
 # prints — write string without newline
 fn prints(s) {
@@ -219,16 +215,16 @@ fn cmd_search(query, qlen) {
         var c = hadara_get(i);
         var nptr = culture_name_ptr(c);
         var nlen = culture_name_len(c);
-        # Simple substring search (case-sensitive)
-        var found = 0;
+        # Simple substring search (case-sensitive); `hit` is per-culture, outer `found` counts matches
+        var hit = 0;
         if (qlen <= nlen) {
             var j = 0;
             while (j <= nlen - qlen) {
-                if (memeq(nptr + j, query, qlen) == 1) { found = 1; j = nlen; }
+                if (memeq(nptr + j, query, qlen) == 1) { hit = 1; j = nlen; }
                 j = j + 1;
             }
         }
-        if (found == 1) {
+        if (hit == 1) {
             prints("[");
             print_num(i);
             prints("] ");

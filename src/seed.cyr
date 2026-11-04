@@ -38,11 +38,11 @@ fn hadara_seed_cultures() {
     hadara_set_endonym(CID_PERSIAN, "Irani", 5);
 
     # 2: Vedic/Hindu — Basham (1967): Vedic period c. 1500 BCE, continuous
-    var vedic = hadara_add("Vedic-Hindu", 10, CULTURE_ACTIVE, 0 - 1500, 0);
+    var vedic = hadara_add("Vedic-Hindu", 11, CULTURE_ACTIVE, 0 - 1500, 0);
     hadara_set_endonym(CID_VEDIC, "Sanatana Dharma", 15);
 
     # 3: Greek — Boardman (1970--2005): Archaic period c. 800 BCE to 146 BCE (Roman conquest)
-    var greek = hadara_add("Ancient Greek", 12, CULTURE_HISTORICAL, 0 - 800, 0 - 146);
+    var greek = hadara_add("Ancient Greek", 13, CULTURE_HISTORICAL, 0 - 800, 0 - 146);
     hadara_set_endonym(CID_GREEK, "Hellas", 6);
 
     # 4: Japanese — Varley (2000): Jomon/Yayoi transition c. 300 BCE, continuous
@@ -1118,7 +1118,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_script(CID_VEDIC, "Devanagari", 10);
 
     hadara_set_region(CID_GREEK, "Mediterranean", 13);
-    hadara_set_language(CID_GREEK, "Ancient Greek", 12);
+    hadara_set_language(CID_GREEK, "Ancient Greek", 13);
     hadara_set_script(CID_GREEK, "Greek alphabet", 14);
 
     hadara_set_region(CID_JAPANESE, "East Asia", 9);

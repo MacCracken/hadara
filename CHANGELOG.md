@@ -4,6 +4,59 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [Unreleased]
+
+## [1.1.3] — 2026-11-04
+
+### Added
+
+- **Test Part 12, seed string lengths (8 assertions; 329 → 337).** Walks all 50 seeded cultures
+  and checks that every name, endonym, region, language and script length matches the real
+  length of its string literal. It also pins the three values fixed below. Verified to fail
+  against the old seed data.
+
+### Changed
+
+- **Cyrius pin `6.6.2` → `6.6.20`.** `cyrius lib sync --full` re-vendored the 6.6.20 stdlib
+  snapshot. This cleared the shadow-lib warning: 10 bundled libs had drifted from the pin
+  (ganita, niyama, sigil, sandhi, yukti, patra, vani, mabda, sankoch, yantra). `cyrius deps` now
+  writes `cyrius.lock` (113 deps locked). Build, lint gate, tests, benchmarks (33) and
+  `distlib` are all green at the new pin.
+- **`dist/hadara.cyr` gains a `Requires` header.** 6.6.20's `distlib` writes a compile-verified
+  block of `include "lib/…"` lines for the stdlib leaves the bundle needs (alloc, string, str,
+  fmt). `dist/hadara.deps` now lists only those 4 leaves instead of all 21 declared deps. The
+  bundled module body is byte-identical to 1.1.2.
+
+### Removed
+
+- **Duplicate `sakshi_span_enter` / `sakshi_span_exit` stubs** in `src/main.cyr` and
+  `tests/hadara.bcyr`. These were the two same-arity duplicate-fn warnings flagged for the 6.6.20
+  "last definition binds" change. sakshi is a declared stdlib dep, so the real definitions are
+  always present, and nothing in hadara calls either function. The build is now free of
+  duplicate-fn warnings.
+
+### Fixed
+
+- **Two culture names were truncated by one byte** (present since 1.0.0). `src/seed.cyr` passed
+  a length one short for `"Vedic-Hindu"` (10, not 11) and for `"Ancient Greek"` (12, not 13),
+  both as Greek's name and as its language. Every CLI and HTTP display, the hoosh context, and
+  name searches saw "Vedic-Hind" and "Ancient Gree", so `search Hindu` and `search Greek` found
+  nothing. `seed.cyr` is outside `[lib].modules`, so `dist/hadara.cyr` is unchanged.
+- **`hadara search` printed "no cultures found" after every result list** (present since
+  1.0.0). In `cmd_search`, a `var found = 0;` inside the loop shadowed the outer counter, so the
+  outer `found` stayed 0. The per-culture flag is now `hit`, and the footer prints only when
+  nothing matches. Match lists and exit codes are unchanged. The HTTP `/search` route uses
+  `json_search` and was not affected. A scan of `src/` and `tests/` found no other inner `var`
+  that shadows a live outer one.
+
+## [1.1.2] — 2026-09-11
+
+### Changed
+
+- **Toolchain `6.5.27` → `6.6.2`.** Migrated to the `Result` value form:
+  1 first-party file(s) changed. Every surface re-verified — build, tests, and any
+  bench/fuzz/distlib target the repo ships.
+
 ## [1.1.1] — 2026-08-17
 
 ### Changed
@@ -123,13 +176,3 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 #### Test Suite
 - 329 assertions across 11 test sections
 - Coverage: registry operations, seed data integrity, graph traversal, temporal relations, consumer APIs, bridge cross-references, query enhancements, subcultures, evolution tracking, relation descriptions, hoosh context builder
-
-## [Unreleased]
-
-## [1.1.2] - 2026-09-11
-
-### Changed
-
-- **Toolchain `6.5.27` → `6.6.2`.** Migrated to the `Result` value form:
-  1 first-party file(s) changed. Every surface re-verified — build, tests, and any
-  bench/fuzz/distlib target the repo ships.

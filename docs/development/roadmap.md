@@ -42,14 +42,16 @@
 
 ---
 
-*Last Updated: 2026-04-13*
+*Last Updated: 2026-11-04*
 
 ---
 
-## Moving the cyrius pin to 6.6.6
+## Moving the cyrius pin to 6.6.6 ✓ (done in 1.1.3, at 6.6.20)
 
-**Current pin: `cyrius = "6.6.2"`** — four releases behind. Nothing must change first;
-this is a pin bump and a rebuild.
+**Done 2026-11-04.** The pin moved from `6.6.2` straight to `6.6.20`. Build, lint gate, tests
+(329/329), benchmarks and `distlib` are clean. The `dist/hadara.cyr` module body is byte-identical;
+the only change is a compile-verified `Requires` header that the new `distlib` writes. No local
+consumer includes the bundle yet. The pre-bump analysis below is kept for the record.
 
 **What was checked** (16 `.cyr` under `src/`; vendored `lib/` excluded):
 
@@ -94,3 +96,70 @@ applies from the cyrius version it names. Everything else that changes between t
   the LAST definition (before, a non-tail call to an already-defined fn bound the first), so a duplicate whose
   body differs changes what runs at the pin bump. Remove the duplicates or confirm the last definition is the
   intended one.
+  - [x] **Resolved in 1.1.3.** The pair was the no-op `sakshi_span_enter` / `sakshi_span_exit` stubs in
+    `src/main.cyr` (the same pair was also in `tests/hadara.bcyr`). They predate sakshi being a declared dep, and
+    nothing in hadara calls them. Both were removed; the 6.6.20 build has no duplicate-fn warnings.
+
+## Adopting cmdit (CLI parsing)
+
+hadara is a tier-2 ("verb tool") candidate from the 2026-06-25 ecosystem CLI review
+([agnosticos `planning/cmdit.md`](https://github.com/MacCracken/agnosticos/blob/main/docs/development/planning/cmdit.md)).
+It is the smallest of that tier: 12 positional-only verbs and **no flags**. **Demand-gated, not a forced sweep**
+— do it the next time the CLI changes.
+
+**What is hand-rolled** (surveyed 2026-10-14 in `src/main.cyr`, line refs re-based 2026-11-04 after 1.1.3 dropped 4 lines; vendored `lib/` excluded; no `flags_`,
+`FLAG_ERR_`, `getenv` or `/proc/self/cmdline` anywhere in `src/`):
+
+- `main()` (`:991`) is `args_init()` plus a `streq(argv(1), …)` chain over `list stats help info search at
+  lineage influence relations context ask serve` (`:1004-1074`).
+- Eight `argc() < N` guards (`:1009`–`:1054`) each print `usage: hadara <verb> …` to **stdout** and exit 1.
+  `ask … [hoosh_port]` (`:1058`) and `serve [port]` (`:1072`) take an optional trailing positional. Ints are parsed
+  with `atoi` (`:962`).
+- `usage()` (`:970-989`) is a stdout wall that has already drifted from the header comment (`:3-10` lists a
+  nonexistent `status` verb).
+- There is no `--help` or `--version` (`--help` is an "unknown command"), and an unknown command exits **0**
+  (`:1076-1078`). The HTTP `streq(path, …)` router (`:788-797`) is not argv, so it is out of scope.
+
+**Site → cmdit:**
+
+- [ ] The `streq` chain becomes `cmdit_verb` × 12 + `cmdit_dispatch(h)`, switching on `cmdit_verb_matched`
+  (`-1`, no verb, keeps today's usage + exit 0).
+- [ ] The guards become per-verb handles, using `cmdit_parse_verb` + `cmdit_require_positionals` (plus `_max` for
+  `ask` and `serve`) and `cmdit_positional(vh, i)`. Per-verb handles also give `hadara info --help` for free.
+- [ ] `usage()` → `cmdit_help(h)`, or keep the brand line and call `cmdit_verbs_help(h)` under it. Unknown
+  command → `cmdit_print_error` + `CMDIT_EXIT_USAGE`.
+- [ ] `--version`/`-V` are auto-registered, so hadara needs a compiled-in version string. Have
+  `scripts/version-bump.sh` rewrite it; otherwise it drifts from `VERSION`, as stiva's `_stiva_version_str`
+  did.
+
+**Gaps (none blocking):**
+
+- **Negative positionals.** `hadara at -1000` is the documented BCE form (`README.md:18`, usage line `:979`).
+  cmdit reads `-1000` as a bundled short flag (`CMDIT_ERR_BUNDLED`). `cmdit_verb_trailing_after(h, v_at, 0)`
+  covers it with today's API. An opt-in "`-<digits>` is a positional" rule would be an append-only cmdit
+  addition; hadara is evidence for one, not blocked on it.
+- **Stream.** cmdit renders help and errors on stderr; hadara uses stdout. Moving them is a deliberate,
+  CHANGELOG'd change. Typed positionals stay caller-side (`atoi`).
+
+**cyrius.cyml:** `[deps].stdlib` already has `args` and `io` and no `flags`; add the block below. No pin move is
+needed: the cmdit dist compiled on 6.6.2 (the pin is now 6.6.20; re-check at adoption). `main.cyr` is outside `[lib].modules`, so `dist/hadara.cyr` must
+regenerate byte-identical, which CI's dist-is-current step checks.
+
+```
+[deps.cmdit]
+git = "https://github.com/MacCracken/cmdit.git"
+tag = "1.3.0"
+modules = ["dist/cmdit.cyr"]
+```
+
+**Tests / output-identity bar.** There is nothing to migrate, because nothing exercises the CLI:
+`tests/hadara.tcyr` includes `src/lib.cyr` + `src/seed.cyr`, and `ci.yml` only checks the binary's ELF magic.
+
+- [ ] Before migrating, capture stdout, stderr and exit code for every verb, no arguments, `help`, an unknown
+  command, `at -1000`, and each missing-argument arm. Diff afterwards. Only these may differ: unknown command
+  exits 2 (was 0), a missing argument exits 2 (was 1), usage errors move to stderr, and
+  `--help`/`-h`/`--version`/`-V` are new. Keeping the capture as a gate is optional (cyim's
+  `tests/cli_smoke.sh` is the model).
+
+References: cmdit `README.md` ("Verb dispatch", API reference), `docs/adr/0002-verb-dispatch.md`; stiva's
+`src/main.cyr` is the worked verb-tool migration.
