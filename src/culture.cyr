@@ -4,8 +4,8 @@
 # (practices, art forms, figures, texts, artifacts, relations)
 # hangs off a Culture via its CultureId.
 #
-# Layout: Culture is heap-allocated via registry. Individual
-# cultures are accessed by CultureId (integer index).
+# Layout: Culture records live in the registry's static array.
+# Individual cultures are accessed by CultureId (integer index).
 #
 # Sources: Kottak (2019), Ember & Ember (2015) — cultural classification.
 # Stearns (2001) — emergence/end dates. Shaw (2000), Brosius (2006),
@@ -29,7 +29,7 @@ enum CultureStatus {
     CULTURE_EXTINCT = 4;
 }
 
-# --- Culture record layout (heap) ---
+# --- Culture record layout (registry slot) ---
 # Each culture occupies CULTURE_SIZE bytes in the registry.
 #
 # Offset  Field                Size   Description

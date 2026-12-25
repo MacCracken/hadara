@@ -25,12 +25,19 @@ jobs:
           # truth for the toolchain version — no version is hardcoded here.
           CYRIUS_VERSION="$(grep '^cyrius = ' cyrius.cyml | head -1 | sed 's/cyrius = "\(.*\)"/\1/')"
           echo "Installing Cyrius $CYRIUS_VERSION"
-          curl -sSf https://raw.githubusercontent.com/MacCracken/cyrius/main/scripts/install.sh | \
-            CYRIUS_VERSION="$CYRIUS_VERSION" sh
+          # Download, then run. In `curl … | sh` a failed download is an empty script, which
+          # succeeds, and the next step finds no `cyrius`.
+          curl -sSf --retry 5 --retry-all-errors -o "$RUNNER_TEMP/install.sh" \
+            https://raw.githubusercontent.com/MacCracken/cyrius/main/scripts/install.sh
+          CYRIUS_VERSION="$CYRIUS_VERSION" sh "$RUNNER_TEMP/install.sh"
           echo "$HOME/.cyrius/bin" >> "$GITHUB_PATH"
 
       - name: Resolve dependencies
-        run: cyrius deps
+        # --locked writes nothing and fails when cyrius.lock is not what the pin
+        # resolves; a plain `cyrius deps` then fills lib/.
+        run: |
+          cyrius deps --locked
+          cyrius deps
 
       - name: Lint
         # Hard gate: any non-cosmetic `warn` line fails CI.
@@ -58,17 +65,23 @@ jobs:
           cyrius test tests/hadara.tcyr 2>&1 | tee /tmp/test_output
           tail -1 /tmp/test_output | grep "0 failed"
 
+      - name: Server
+        # `hadara serve` against a client that leaves early, one that says nothing,
+        # and enough requests to show whether it keeps their memory.
+        run: tests/serve.sh build/hadara
+
       - name: Benchmarks
         # Run the suite to catch performance regressions / build breakage.
-        run: |
-          CYRIUS_DCE=1 cyrius build tests/hadara.bcyr build/bench
-          ./build/bench
+        run: cyrius bench tests/hadara.bcyr
 
       - name: Verify dist bundle is current
-        # dist/hadara.cyr is committed for consumers; ensure it matches source.
+        # dist/ is committed for consumers; ensure it matches source, and that the
+        # bundle asks a consumer for nothing but the stdlib leaves it names.
         run: |
-          cyrius distlib
-          git diff --exit-code dist/hadara.cyr || { echo "dist/hadara.cyr is stale — run 'cyrius distlib' and commit"; exit 1; }
+          out=$(cyrius distlib 2>&1) || { echo "$out"; exit 1; }
+          echo "$out"
+          if echo "$out" | grep -q 'still undefined'; then echo "dist/hadara.cyr calls a function that neither it nor its stdlib leaves define"; exit 1; fi
+          git diff --exit-code dist || { echo "dist/ is stale — run 'cyrius distlib' and commit"; exit 1; }
 
   docs:
     name: Documentation

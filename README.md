@@ -21,10 +21,10 @@ cyrius deps && cyrius build src/main.cyr build/hadara
 ./build/hadara influence 0             # Egyptian influence chain
 ./build/hadara context 4               # cultural context for LLM
 ./build/hadara stats                   # corpus statistics
-./build/hadara serve 8391              # HTTP JSON API
+./build/hadara serve 8391              # HTTP JSON API, on every interface
 
 # Test
-cyrius test tests/hadara.tcyr          # 345 assertions, 12 sections
+cyrius test tests/hadara.tcyr          # 425 assertions, 13 sections
 
 # Benchmark
 cyrius bench tests/hadara.bcyr         # 33 benchmarks
@@ -75,10 +75,16 @@ GET /context/{id}          cultural context for LLM (text/plain)
 GET /evolution/{id}        status transitions over time
 ```
 
+The server listens on every interface and asks for no login. It serves one request at a time; a client
+that sends nothing is dropped after 5 seconds. It reads a request once, 4,095 bytes at most: one that
+arrives in pieces can get the answer to its first piece, and a longer one can lose its answer.
+
 ## Library Usage
 
 Consumers include the single bundled library `dist/hadara.cyr` (built by
 `cyrius distlib`); stdlib is supplied by the consumer's own `[deps] stdlib`.
+The five leaves the bundle needs are in `dist/hadara.deps`. It needs cyrius 6.7.2
+or later.
 In-repo, include `src/lib.cyr` directly.
 
 ```cyrius
@@ -121,17 +127,17 @@ var ctx = hadara_context(CID_JAPANESE);  # rich text for system prompt
 
 ## Performance
 
-33 benchmarks on x86_64:
+33 benchmarks on x86_64. Version 1.2.2 on cyrius 6.7.24, the least of 101 runs on a busy machine:
 
 | Operation | Latency |
 |-----------|---------|
 | Registry lookup | 6ns |
-| Temporal query (50 cultures) | ~600ns |
-| Practice/art medium search | ~800ns |
-| Region search | 2μs |
-| Influence chain (BFS) | 3μs |
-| Context build (LLM) | 5μs |
-| Bridge lookup | 7ns |
+| Temporal query (50 cultures) | ~850ns |
+| Practice/art medium search | ~950ns |
+| Region search | 2.7μs |
+| Influence chain (BFS) | 3.1μs |
+| Context build (LLM) | 3.7μs |
+| Bridge lookup | 10ns |
 
 ## Academic Sources
 

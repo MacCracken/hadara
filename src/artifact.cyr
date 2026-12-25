@@ -16,7 +16,7 @@ enum ArtifactCategory {
     ARTIFACT_CONTAINER = 8;
 }
 
-# --- Artifact record layout (heap) ---
+# --- Artifact record layout ---
 # Offset  Field           Size  Description
 # 0       name_ptr        8     pointer to name string
 # 8       name_len        8     length of name

@@ -23,7 +23,7 @@ enum ArtMedium {
     ART_CALLIGRAPHY = 10;
 }
 
-# --- ArtForm record layout (heap) ---
+# --- ArtForm record layout ---
 # Offset  Field           Size  Description
 # 0       name_ptr        8     pointer to name string
 # 8       name_len        8     length of name

@@ -6,11 +6,22 @@
 #   2. Ask endpoint — hadara_ask(culture_id, question, hoosh_port) POSTs to
 #      hoosh /v1/chat/completions with cultural context and returns the response.
 #
-# Requires: lib/net.cyr, lib/syscalls.cyr, lib/tagged.cyr for HTTP client mode.
+# The ask endpoint uses the socket calls of lib/syscalls.cyr, which lib/alloc.cyr
+# brings along; no lib/net.cyr is needed.
 
 # ================================================================
 # Context Builder (approach 1 — library function, no network)
 # ================================================================
+
+# Append `len` raw bytes at `ptr` to a string builder.
+fn _hadara_sb_add(sb, ptr, len) {
+    var i = 0;
+    while (i < len) {
+        str_builder_add_byte(sb, load8(ptr + i));
+        i = i + 1;
+    }
+    return 0;
+}
 
 # Build a cultural context string for a given culture.
 # Returns a Str (fat string) suitable for use as LLM system prompt enrichment.
@@ -20,14 +31,14 @@ fn hadara_context(culture_id) {
 
     var sb = str_builder_new();
     str_builder_add_cstr(sb, "Cultural context for ");
-    str_builder_add_buf(sb, culture_name_ptr(c), culture_name_len(c));
+    _hadara_sb_add(sb, culture_name_ptr(c), culture_name_len(c));
     str_builder_add_cstr(sb, ":\n");
 
     # Endonym
     var eptr = load64(c + CULTURE_ENDONYM_PTR);
     if (eptr != 0) {
         str_builder_add_cstr(sb, "Endonym: ");
-        str_builder_add_buf(sb, eptr, load64(c + CULTURE_ENDONYM_LEN));
+        _hadara_sb_add(sb, eptr, load64(c + CULTURE_ENDONYM_LEN));
         str_builder_add_cstr(sb, "\n");
     }
 
@@ -35,13 +46,13 @@ fn hadara_context(culture_id) {
     var rptr = culture_region_ptr(c);
     if (rptr != 0) {
         str_builder_add_cstr(sb, "Region: ");
-        str_builder_add_buf(sb, rptr, culture_region_len(c));
+        _hadara_sb_add(sb, rptr, culture_region_len(c));
         str_builder_add_cstr(sb, "\n");
     }
     var lptr = culture_language_ptr(c);
     if (lptr != 0) {
         str_builder_add_cstr(sb, "Language: ");
-        str_builder_add_buf(sb, lptr, culture_language_len(c));
+        _hadara_sb_add(sb, lptr, culture_language_len(c));
         str_builder_add_cstr(sb, "\n");
     }
 
@@ -87,7 +98,7 @@ fn hadara_context(culture_id) {
         for (var i = 0; i < pc; i = i + 1) {
             if (i > 0) { str_builder_add_cstr(sb, ", "); }
             var p = pp + i * PRACTICE_SIZE;
-            str_builder_add_buf(sb, practice_name_ptr(p), practice_name_len(p));
+            _hadara_sb_add(sb, practice_name_ptr(p), practice_name_len(p));
         }
         str_builder_add_cstr(sb, "\n");
     }
@@ -100,7 +111,7 @@ fn hadara_context(culture_id) {
         for (var i = 0; i < ac; i = i + 1) {
             if (i > 0) { str_builder_add_cstr(sb, ", "); }
             var af = ap + i * ART_FORM_SIZE;
-            str_builder_add_buf(sb, art_form_name_ptr(af), art_form_name_len(af));
+            _hadara_sb_add(sb, art_form_name_ptr(af), art_form_name_len(af));
         }
         str_builder_add_cstr(sb, "\n");
     }
@@ -113,7 +124,7 @@ fn hadara_context(culture_id) {
         for (var i = 0; i < fc; i = i + 1) {
             if (i > 0) { str_builder_add_cstr(sb, ", "); }
             var fig = fp + i * FIGURE_SIZE;
-            str_builder_add_buf(sb, figure_name_ptr(fig), figure_name_len(fig));
+            _hadara_sb_add(sb, figure_name_ptr(fig), figure_name_len(fig));
         }
         str_builder_add_cstr(sb, "\n");
     }
@@ -127,9 +138,9 @@ fn hadara_context_json(culture_id) {
     if (c == 0) { return 0; }
 
     var sb = str_builder_new();
-    str_builder_add_cstr(sb, "{\"culture\":\"");
-    str_builder_add_buf(sb, culture_name_ptr(c), culture_name_len(c));
-    str_builder_add_cstr(sb, "\",\"status\":\"");
+    str_builder_add_cstr(sb, "{\"culture\":");
+    str_builder_add_json_str(sb, str_new(culture_name_ptr(c), culture_name_len(c)));
+    str_builder_add_cstr(sb, ",\"status\":\"");
     var s = culture_status(c);
     if (s == CULTURE_ACTIVE) { str_builder_add_cstr(sb, "active"); }
     elif (s == CULTURE_DORMANT) { str_builder_add_cstr(sb, "dormant"); }
@@ -145,9 +156,7 @@ fn hadara_context_json(culture_id) {
         var vp = culture_values_ptr(c);
         for (var i = 0; i < vc; i = i + 1) {
             if (i > 0) { str_builder_add_cstr(sb, ","); }
-            str_builder_add_cstr(sb, "\"");
-            str_builder_add_cstr(sb, load64(vp + i * 8));
-            str_builder_add_cstr(sb, "\"");
+            str_builder_add_json_str(sb, str_from(load64(vp + i * 8)));
         }
         str_builder_add_cstr(sb, "]");
     }
@@ -168,72 +177,70 @@ fn hadara_context_json(culture_id) {
 # Ask Endpoint (approach 2 — POST to hoosh, return response)
 # ================================================================
 
+# Copy the C string `s` to `hdr + off`; returns the offset after it.
+fn _hadara_put(hdr, off, s) {
+    var n = strlen(s);
+    memcpy(hdr + off, s, n);
+    return off + n;
+}
+
 # Build an HTTP POST header for Content-Type: application/json
 fn _hadara_build_post(hdr, path, host, content_len) {
-    var off = 0;
-    var s = "POST ";
-    memcpy(hdr + off, s, 5); off = off + 5;
-    var plen = strlen(path);
-    memcpy(hdr + off, path, plen); off = off + plen;
-    s = " HTTP/1.1\r\nHost: ";
-    memcpy(hdr + off, s, 17); off = off + 17;
-    var hlen = strlen(host);
-    memcpy(hdr + off, host, hlen); off = off + hlen;
-    s = "\r\nContent-Type: application/json\r\nContent-Length: ";
-    memcpy(hdr + off, s, 48); off = off + 48;
     var nbuf = alloc(32);
-    var nlen = fmt_int_buf(content_len, nbuf);
-    memcpy(hdr + off, nbuf, nlen); off = off + nlen;
-    s = "\r\nConnection: close\r\n\r\n";
-    memcpy(hdr + off, s, 23); off = off + 23;
-    return off;
+    store8(nbuf + fmt_int_buf(content_len, nbuf), 0);
+    var off = _hadara_put(hdr, 0, "POST ");
+    off = _hadara_put(hdr, off, path);
+    off = _hadara_put(hdr, off, " HTTP/1.1\r\nHost: ");
+    off = _hadara_put(hdr, off, host);
+    off = _hadara_put(hdr, off, "\r\nContent-Type: application/json\r\nContent-Length: ");
+    off = _hadara_put(hdr, off, nbuf);
+    return _hadara_put(hdr, off, "\r\nConnection: close\r\n\r\n");
+}
+
+# Build the /v1/chat/completions body: the culture's context as the system
+# message, the question as the user message. Returns a Str, or 0 for an unknown
+# culture.
+fn _hadara_ask_body(culture_id, question) {
+    var ctx = hadara_context(culture_id);
+    if (ctx == 0) { return 0; }
+    var sb = str_builder_new();
+    str_builder_add_cstr(sb, "{\"model\":\"default\",\"messages\":[{\"role\":\"system\",\"content\":");
+    str_builder_add_json_str(sb, ctx);
+    str_builder_add_cstr(sb, "},{\"role\":\"user\",\"content\":");
+    str_builder_add_json_str(sb, str_from(question));
+    str_builder_add_cstr(sb, "}]}");
+    return str_builder_build(sb);
+}
+
+# Send all `len` bytes at `ptr`. A write may take fewer bytes than it was given,
+# so ask again until they are gone. MSG_NOSIGNAL: a gateway that has left is an
+# error to return, not a SIGPIPE that ends the program. AGNOS has neither sendto
+# (-38) nor SIGPIPE. Returns 0, or -1.
+fn _hadara_send(fd, ptr, len) {
+    var off = 0;
+    while (off < len) {
+        var n = sys_sendto(fd, ptr + off, len - off, 0x4000, 0, 0);
+        if (n == 0 - 38) { n = sys_write(fd, ptr + off, len - off); }
+        if (n == 0 - 4) { continue; }  # interrupted, nothing sent
+        if (n <= 0) { return 0 - 1; }
+        off = off + n;
+    }
+    return 0;
 }
 
 # POST a culturally-grounded question to hoosh and return the response body.
 # Returns a C string (response text) or 0 on failure.
 fn hadara_ask(culture_id, question, hoosh_port) {
-    var ctx = hadara_context(culture_id);
-    if (ctx == 0) { return 0; }
-    var ctx_cstr = to_cstr(ctx);
-
-    # Build JSON body for /v1/chat/completions
-    var sb = str_builder_new();
-    str_builder_add_cstr(sb, "{\"model\":\"default\",\"messages\":[");
-    str_builder_add_cstr(sb, "{\"role\":\"system\",\"content\":\"");
-    # Escape the context string for JSON (replace newlines with \\n, quotes with \\")
-    var ci = 0;
-    while (load8(ctx_cstr + ci) != 0) {
-        var ch = load8(ctx_cstr + ci);
-        if (ch == 10) { str_builder_add_cstr(sb, "\\n"); }
-        elif (ch == 13) { }  # skip CR
-        elif (ch == 34) { str_builder_add_cstr(sb, "\\\""); }
-        elif (ch == 92) { str_builder_add_cstr(sb, "\\\\"); }
-        else { str_builder_add_byte(sb, ch); }
-        ci = ci + 1;
-    }
-    str_builder_add_cstr(sb, "\"},");
-    str_builder_add_cstr(sb, "{\"role\":\"user\",\"content\":\"");
-    # Escape question
-    var qi = 0;
-    while (load8(question + qi) != 0) {
-        var ch = load8(question + qi);
-        if (ch == 34) { str_builder_add_cstr(sb, "\\\""); }
-        elif (ch == 92) { str_builder_add_cstr(sb, "\\\\"); }
-        elif (ch == 10) { str_builder_add_cstr(sb, "\\n"); }
-        else { str_builder_add_byte(sb, ch); }
-        qi = qi + 1;
-    }
-    str_builder_add_cstr(sb, "\"}]}");
-    var body = str_builder_build(sb);
-    var body_cstr = to_cstr(body);
-    var body_len = str_len(body);
+    var body = _hadara_ask_body(culture_id, question);
+    if (body == 0) { return 0; }
 
     # Connect to hoosh
-    var fd = syscall(41, 2, 1, 0);  # socket(AF_INET, SOCK_STREAM, 0)
+    var fd = sys_socket(2, 1, 0);  # AF_INET, SOCK_STREAM
     if (fd < 0) { return 0; }
 
     # Build sockaddr_in for 127.0.0.1:port
     var sa = alloc(16);
+    memset(sa, 0, 16);
     store16(sa, 2);  # AF_INET
     store8(sa + 2, hoosh_port / 256);
     store8(sa + 3, hoosh_port % 256);
@@ -242,24 +249,24 @@ fn hadara_ask(culture_id, question, hoosh_port) {
     store8(sa + 6, 0);
     store8(sa + 7, 1);
 
-    var cr = syscall(42, fd, sa, 16);  # connect
-    if (cr < 0) { syscall(3, fd); return 0; }
+    if (sys_connect(fd, sa, 16) < 0) { sys_close(fd); return 0; }
 
     # Send request
     var hdr = alloc(2048);
-    var hlen = _hadara_build_post(hdr, "/v1/chat/completions", "localhost", body_len);
-    syscall(1, fd, hdr, hlen);
-    syscall(1, fd, body_cstr, body_len);
+    var hlen = _hadara_build_post(hdr, "/v1/chat/completions", "localhost", str_len(body));
+    var sent = _hadara_send(fd, hdr, hlen);
+    if (sent == 0) { sent = _hadara_send(fd, str_data(body), str_len(body)); }
+    if (sent < 0) { sys_close(fd); return 0; }
 
-    # Read response
-    var rbuf = alloc(65536);
+    # Read response: 64 KB at most, and the terminator
+    var rbuf = alloc(65536 + 1);
     var total = 0;
     var n = 1;
     while (n > 0) {
-        n = syscall(0, fd, rbuf + total, 65536 - total);
+        n = sys_read(fd, rbuf + total, 65536 - total);
         if (n > 0) { total = total + n; }
     }
-    syscall(3, fd);  # close
+    sys_close(fd);
 
     if (total == 0) { return 0; }
     store8(rbuf + total, 0);

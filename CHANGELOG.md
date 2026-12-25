@@ -6,6 +6,78 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [1.2.2] — 2026-12-24
+
+### Changed
+
+- **Cyrius pin `6.7.18` → `6.7.24`.** The pin alone changed no output, and neither did the repairs below:
+  one capture of the CLI and the HTTP server (4,875 lines: every command but a successful `ask`, all 50 ids,
+  every endpoint, the error cases) is byte-identical for 1.2.1, for 1.2.1's source on 6.7.24 and for 1.2.2.
+  The pin leaves the bundle as it was, too. The program built as CI builds it goes from 547,616 bytes in
+  1.2.1 to 138,720, because the newer compiler removes unused functions instead of blanking them.
+- **No benchmark is slower than in 1.2.1 as released**: the 33 take 35 to 100 % of its time (the least of 101
+  alternating runs each, on a busy x86_64 machine). That is the compiler's work: 1.2.1's source on 6.7.24 is
+  within 1 ns or 15 % of 1.2.2 in all but `hadara_civilizations`, the one at 100 %: 10 ns in 1.2.1 and
+  1.2.2, and 8 for 1.2.1's source on 6.7.24.
+- **`dist/hadara.cyr` needs nothing but the standard library.** It called `to_cstr` and
+  `str_builder_add_buf`, which it did not define, so a program that did not bring its own copies did not
+  build. It now builds under 6.7.24, 6.7.18 and 6.7.2, and 6.7.2 is the oldest compiler that takes
+  it. `dist/hadara.deps` names a fifth leaf, `syscalls`, which `alloc` already brings along.
+- `assert` and `bench` moved from `[deps] stdlib` to `[test] stdlib`. `cyrius.lock` goes from 50 rows to 47:
+  the 6.7.24 library no longer brings six Unicode files along, and brings three others.
+- **CI** fails on a `cyrius.lock` that is not what the pin resolves (`cyrius deps --locked`), where a plain
+  `cyrius deps` could rewrite it. It also fails on a bundle that calls a function nobody defines, checks
+  `dist/hadara.deps` along with the bundle, and no longer passes the install step when the download of the
+  installer failed. The benchmarks run through `cyrius bench`.
+
+### Fixed
+
+- **`hadara serve` ended when a client left before its answer.** A write to the closed connection raised
+  SIGPIPE, so any client could end the server. The answer now goes through `sock_send_all`, which returns
+  an error instead.
+- **`hadara serve` waited for a silent client without limit**, and no other client was served meanwhile. A
+  client that sends nothing is now dropped after 5 seconds.
+- **`hadara serve` grew with every request**, in 1.2.1 by 14.7 KB for each `/list`. What a request allocates
+  is given back after its answer: 2,000 requests leave its memory where it was.
+- **`/search` put the client's text into its JSON answer as it came**, so a quote, a backslash or a control
+  character made the answer invalid. It is escaped.
+- **`hadara_ask` sent a malformed header**, `Content-Length510` for `Content-Length: 510`, and a tab, a
+  carriage return or another control character in the question made the body invalid JSON. A gateway that
+  leaves while the request is sent is now an error, not a SIGPIPE that ends the program, and a reply of 64 KB
+  or more no longer puts its terminator one byte past the buffer.
+- **`hadara_context_json` did not escape** a quote or a backslash in the name or the values of a culture that
+  the caller added. The 50 seeded cultures have none.
+- **`hadara_ask` works in an AGNOS build.** It made its system calls by their Linux numbers, which mean
+  something else there: `hadara ask` printed nothing and ended with 0. It uses the standard library's
+  socket calls now. Tested against a stand-in gateway on Linux x86_64, on aarch64 under qemu, and as an
+  AGNOS program under mirshi; not on an AGNOS kernel.
+- **The registry, the transition log and the 50 seeded cultures are static storage.** They came from
+  `alloc()`, the practices, texts and other records of `hadara_seed()` in 184 blocks, so a program that called
+  `hadara_init()` and `hadara_seed()` inside an allocation scope (cyrius 6.7.19) lost them when it closed the
+  scope and reused the memory. Strings and arrays that a caller hands to `hadara_add()` and
+  `hadara_set_*()` are still the caller's to keep.
+- **`hadara_evolve` before `hadara_evo_init` crashed.** The log needs no set-up now; `hadara_evo_init()`
+  empties it.
+- **Four queries wrote past the caller's buffer.** `hadara_traditions` ignored `max`, and so did the first
+  step of `hadara_influence_chain` and `hadara_lineage`. `hadara_civilizations` wrote its first name even
+  when there was room for none.
+- **`hadara_civilizations` gave only the first name when there was not room for all.** It now fills the room,
+  as the other queries do: 2 of Persian's 3 names with room for 2, where it gave 1.
+- **Ids and categories from outside were used as addresses.** A start id outside the registry, or one in a
+  caller's own relation records, could crash `hadara_influence_chain` and `hadara_lineage`; an id that no
+  registry slot has is now passed over. A practice with a category that does not exist did the same to
+  `hadara_dominant_practice`, which no longer counts it.
+- `CONTRIBUTING.md` and `SECURITY.md` described another project. `docs/guides/usage.md` ended its example
+  with the Linux number for exit, and two links in `CLAUDE.md` led nowhere.
+
+### Added
+
+- 80 assertions (345 → 425): the library and its 50 cultures loaded inside an allocation scope, full tables,
+  all 24 queries that fill a buffer with room for -1 to 5 entries, records with impossible ids and
+  categories, a quote in a caller's culture, and the request to hoosh byte for byte.
+- `tests/serve.sh`, a CI step: the server's answer to a search with a quote, a backslash and control
+  characters, a client that leaves early, one that says nothing, and 2,000 requests.
+
 ## [1.2.1] — 2026-11-04
 
 ### Changed

@@ -19,7 +19,7 @@ enum RelationType {
     REL_REVIVED_FROM = 6;     # target is a revival of source
 }
 
-# --- CultureRelation record layout (heap) ---
+# --- CultureRelation record layout ---
 # Offset  Field           Size  Description
 # 0       source_id       8     CultureId of the source
 # 8       target_id       8     CultureId of the target

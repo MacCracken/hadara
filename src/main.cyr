@@ -4,36 +4,20 @@
 #   hadara list                    — list all cultures
 #   hadara info <id>               — show culture details
 #   hadara search <query>          — search by name
-#   hadara status <status>         — filter by status (active/historical/...)
 #   hadara at <year>               — cultures that existed at a given year
+#   hadara lineage <id>            — cultural ancestors, by influence
+#   hadara influence <id>          — cultures influenced, step by step
+#   hadara relations <id>          — every relation of a culture
+#   hadara context <id>            — cultural context for an LLM's system prompt
+#   hadara ask <id> <question> [port] — ask a hoosh gateway with that context
 #   hadara stats                   — corpus statistics
-#   hadara serve [port]            — HTTP JSON API on localhost
+#   hadara serve [port]            — HTTP JSON API, on every interface
 
 # Stdlib auto-included via cyrius.cyml [deps] (sakshi included — no local stubs)
 
 # prints — write string without newline
 fn prints(s) {
     syscall(1, 1, s, strlen(s));
-    return 0;
-}
-
-# to_cstr — convert Str (fat string) to null-terminated C string
-fn to_cstr(s) {
-    if (s == 0) { return ""; }
-    var len = str_len(s);
-    var buf = alloc(len + 1);
-    memcpy(buf, str_data(s), len);
-    store8(buf + len, 0);
-    return buf;
-}
-
-# str_builder_add_buf — append raw (ptr, len) buffer to string builder
-fn str_builder_add_buf(sb, ptr, len) {
-    var i = 0;
-    while (i < len) {
-        str_builder_add_byte(sb, load8(ptr + i));
-        i = i + 1;
-    }
     return 0;
 }
 
@@ -397,7 +381,7 @@ fn cmd_relations(id) {
 }
 
 # ================================================================
-# HTTP Server — localhost JSON API
+# HTTP Server — JSON API
 # ================================================================
 
 var _http_port = 8391;
@@ -408,6 +392,13 @@ fn make_crlf() {
     store8(buf + 1, 10);
     store8(buf + 2, 0);
     return buf;
+}
+
+# http_send — header, then body, through sock_send_all: a plain write to a client
+# that has left raises SIGPIPE, which would end the server.
+fn http_send(cfd, hdr, hdr_len, body, body_len) {
+    if (sock_send_all(cfd, hdr, hdr_len) < 0) { return 0 - 1; }
+    return sock_send_all(cfd, body, body_len);
 }
 
 fn http_respond(cfd, status, status_text, body, body_len) {
@@ -427,9 +418,8 @@ fn http_respond(cfd, status, status_text, body, body_len) {
     str_builder_add_cstr(sb, cr);
     str_builder_add_cstr(sb, cr);
     var header = str_builder_build(sb);
-    var hdr_cstr = to_cstr(header);
-    sys_write(cfd, hdr_cstr, str_len(header));
-    sys_write(cfd, body, body_len);
+    var hdr_cstr = str_cstr(header);
+    http_send(cfd, hdr_cstr, str_len(header), body, body_len);
     return 0;
 }
 
@@ -563,14 +553,14 @@ fn json_culture(c) {
     str_builder_add_cstr(sb, "{\"id\":");
     str_builder_add_int(sb, culture_id(c));
     str_builder_add_cstr(sb, ",\"name\":\"");
-    str_builder_add_buf(sb, culture_name_ptr(c), culture_name_len(c));
+    _hadara_sb_add(sb, culture_name_ptr(c), culture_name_len(c));
     str_builder_add_cstr(sb, "\"");
 
     var eptr = load64(c + CULTURE_ENDONYM_PTR);
     var elen = load64(c + CULTURE_ENDONYM_LEN);
     if (eptr != 0) {
         str_builder_add_cstr(sb, ",\"endonym\":\"");
-        str_builder_add_buf(sb, eptr, elen);
+        _hadara_sb_add(sb, eptr, elen);
         str_builder_add_cstr(sb, "\"");
     }
 
@@ -598,7 +588,7 @@ fn json_culture(c) {
             var p = pptr + pi * PRACTICE_SIZE;
             if (pi > 0) { str_builder_add_cstr(sb, ","); }
             str_builder_add_cstr(sb, "{\"name\":\"");
-            str_builder_add_buf(sb, practice_name_ptr(p), practice_name_len(p));
+            _hadara_sb_add(sb, practice_name_ptr(p), practice_name_len(p));
             str_builder_add_cstr(sb, "\",\"sacred\":");
             str_builder_add_int(sb, practice_is_sacred(p));
             str_builder_add_cstr(sb, "}");
@@ -617,7 +607,7 @@ fn json_culture(c) {
             var af = aptr + ai * ART_FORM_SIZE;
             if (ai > 0) { str_builder_add_cstr(sb, ","); }
             str_builder_add_cstr(sb, "{\"name\":\"");
-            str_builder_add_buf(sb, art_form_name_ptr(af), art_form_name_len(af));
+            _hadara_sb_add(sb, art_form_name_ptr(af), art_form_name_len(af));
             str_builder_add_cstr(sb, "\"}");
             ai = ai + 1;
         }
@@ -634,9 +624,9 @@ fn json_culture(c) {
             var fig = fptr + fi * FIGURE_SIZE;
             if (fi > 0) { str_builder_add_cstr(sb, ","); }
             str_builder_add_cstr(sb, "{\"name\":\"");
-            str_builder_add_buf(sb, figure_name_ptr(fig), figure_name_len(fig));
+            _hadara_sb_add(sb, figure_name_ptr(fig), figure_name_len(fig));
             str_builder_add_cstr(sb, "\",\"role\":\"");
-            str_builder_add_buf(sb, figure_role_ptr(fig), load64(fig + FIGURE_ROLE_LEN));
+            _hadara_sb_add(sb, figure_role_ptr(fig), load64(fig + FIGURE_ROLE_LEN));
             str_builder_add_cstr(sb, "\"}");
             fi = fi + 1;
         }
@@ -657,7 +647,7 @@ fn json_list() {
         str_builder_add_cstr(sb, "{\"id\":");
         str_builder_add_int(sb, i);
         str_builder_add_cstr(sb, ",\"name\":\"");
-        str_builder_add_buf(sb, culture_name_ptr(c), culture_name_len(c));
+        _hadara_sb_add(sb, culture_name_ptr(c), culture_name_len(c));
         str_builder_add_cstr(sb, "\",\"status\":\"");
         var s = culture_status(c);
         if (s == CULTURE_ACTIVE) { str_builder_add_cstr(sb, "active"); }
@@ -689,7 +679,7 @@ fn json_at_year(year) {
         str_builder_add_cstr(sb, "{\"id\":");
         str_builder_add_int(sb, cid);
         str_builder_add_cstr(sb, ",\"name\":\"");
-        str_builder_add_buf(sb, culture_name_ptr(c), culture_name_len(c));
+        _hadara_sb_add(sb, culture_name_ptr(c), culture_name_len(c));
         str_builder_add_cstr(sb, "\"}");
         i = i + 1;
     }
@@ -699,9 +689,9 @@ fn json_at_year(year) {
 
 fn json_search(query, qlen) {
     var sb = str_builder_new();
-    str_builder_add_cstr(sb, "{\"query\":\"");
-    str_builder_add_buf(sb, query, qlen);
-    str_builder_add_cstr(sb, "\",\"results\":[");
+    str_builder_add_cstr(sb, "{\"query\":");
+    str_builder_add_json_str(sb, str_new(query, qlen));  # a client's own text: escape it
+    str_builder_add_cstr(sb, ",\"results\":[");
     var first = 1;
     var i = 0;
     while (i < hadara_count) {
@@ -721,7 +711,7 @@ fn json_search(query, qlen) {
             str_builder_add_cstr(sb, "{\"id\":");
             str_builder_add_int(sb, i);
             str_builder_add_cstr(sb, ",\"name\":\"");
-            str_builder_add_buf(sb, nptr, nlen);
+            _hadara_sb_add(sb, nptr, nlen);
             str_builder_add_cstr(sb, "\"}");
             first = 0;
         }
@@ -748,7 +738,7 @@ fn json_lineage(culture_id) {
         str_builder_add_cstr(sb, "{\"id\":");
         str_builder_add_int(sb, aid);
         str_builder_add_cstr(sb, ",\"name\":\"");
-        str_builder_add_buf(sb, culture_name_ptr(ac), culture_name_len(ac));
+        _hadara_sb_add(sb, culture_name_ptr(ac), culture_name_len(ac));
         str_builder_add_cstr(sb, "\"}");
         i = i + 1;
     }
@@ -773,7 +763,7 @@ fn json_influence(culture_id) {
         str_builder_add_cstr(sb, "{\"id\":");
         str_builder_add_int(sb, tid);
         str_builder_add_cstr(sb, ",\"name\":\"");
-        str_builder_add_buf(sb, culture_name_ptr(tc), culture_name_len(tc));
+        _hadara_sb_add(sb, culture_name_ptr(tc), culture_name_len(tc));
         str_builder_add_cstr(sb, "\"}");
         i = i + 1;
     }
@@ -864,8 +854,7 @@ fn http_route(cfd, path) {
         str_builder_add_cstr(hsb, cr);
         str_builder_add_cstr(hsb, cr);
         var hdr = str_builder_build(hsb);
-        sys_write(cfd, to_cstr(hdr), str_len(hdr));
-        sys_write(cfd, str_data(ctx), str_len(ctx));
+        http_send(cfd, str_cstr(hdr), str_len(hdr), str_data(ctx), str_len(ctx));
         return 0;
     }
     # GET /context/{id}/json — cultural context as JSON
@@ -902,6 +891,22 @@ fn http_route(cfd, path) {
     return http_not_found(cfd);
 }
 
+# http_serve_one — read one request from `cfd` and answer it
+fn http_serve_one(cfd) {
+    var req_buf = alloc(4096);
+    var rt, req_len = sock_recv(cfd, req_buf, 4095);
+    if (is_err_result(rt) == 1) { return 0; }
+    if (req_len <= 0) { return 0; }
+    store8(req_buf + req_len, 0);
+    var path = http_parse_path(req_buf, req_len);
+    if (path != 0) {
+        http_route(cfd, path);
+    } else {
+        http_bad_request(cfd);
+    }
+    return 0;
+}
+
 fn cmd_serve(port) {
     _http_port = port;
 
@@ -936,23 +941,22 @@ fn cmd_serve(port) {
     prints("           /lineage/{id} /influence/{id} /context/{id} /evolution/{id}\n");
     sakshi_info("server started", 14);
 
+    # What a request allocates is given back after its answer. alloc() frees
+    # nothing by itself, so without this the server grows with every request.
+    var scratch = arena_allocator_growable(65536);
+
     # Accept loop
     while (1 == 1) {
         var ct, cfd = sock_accept(sfd);
         if (is_err_result(ct) == 1) { continue; }
+        # One connection is served at a time, so a silent client may hold the
+        # others up for 5 seconds and no longer.
+        sock_set_recv_timeout(cfd, 5, 0);
 
-        var req_buf = alloc(4096);
-        var rt, req_len = sock_recv(cfd, req_buf, 4095);
-        if (is_err_result(rt) == 1) { sock_close(cfd); continue; }
-        if (req_len > 0) {
-            store8(req_buf + req_len, 0);
-            var path = http_parse_path(req_buf, req_len);
-            if (path != 0) {
-                http_route(cfd, path);
-            } else {
-                http_bad_request(cfd);
-            }
-        }
+        alloc_push(scratch);
+        http_serve_one(cfd);
+        alloc_pop();
+        reset_via(scratch);
         sock_close(cfd);
     }
     return 0;
@@ -1078,5 +1082,10 @@ fn main() {
     return usage();
 }
 
-var exit_code = main();
-syscall(60, exit_code);
+# SYS_EXIT, not 60: AGNOS numbers its system calls differently.
+fn _entry() {
+    var r = main();
+    syscall(SYS_EXIT, r);
+    return 0;
+}
+_entry();

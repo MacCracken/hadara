@@ -8,7 +8,7 @@
 # Shaw (2000), Brosius (2006), Basham (1967), Keene (1976--1999),
 # Chang (2005), KRS-One (2009). Full bibliography: docs/sources/figures.md
 
-# --- Figure record layout (heap) ---
+# --- Figure record layout ---
 # Offset  Field           Size  Description
 # 0       name_ptr        8     pointer to name string
 # 8       name_len        8     length of name

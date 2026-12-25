@@ -74,11 +74,14 @@ fn hadara_dominant_practice(culture_id) {
     for (var i = 0; i < pc; i = i + 1) {
         var p = pp + i * PRACTICE_SIZE;
         var cat = practice_category(p);
+        # A caller's record may hold anything; counts has a place for each PracticeCategory.
+        if (cat < 0) { continue; }
+        if (cat > PRACTICE_SOCIAL) { continue; }
         var cur = load64(counts + cat * 8);
         store64(counts + cat * 8, cur + 1);
     }
     # Find max
-    var best_cat = 0;
+    var best_cat = 0 - 1;
     var best_count = 0;
     for (var j = 0; j < 8; j = j + 1) {
         var v = load64(counts + j * 8);

@@ -14,10 +14,16 @@
 #   relation   - CultureRelation, RelationType
 #   registry   - in-memory culture registry, lookup by id/region/time/status
 #   query      - query helpers (coexistence, lineage, influence graph)
+#   consumer   - what bhava, joshua, natya and jnana each ask for
+#   evolution  - status transitions over time
+#   bridge     - names of avatara's traditions and itihas's civilizations
+#   hoosh      - context text for an LLM, and a question to a hoosh gateway
 #
-# Deps: sakshi (logging)
-# No heap allocation in core types — callers provide buffers for queries.
-# Pure data modeling — no I/O, no rendering, no network.
+# Callers provide the buffers for queries. The registry, the transition log and
+# the cultures of src/seed.cyr are static storage; texts and scratch space come
+# from alloc().
+# Pure data modeling, no I/O and no rendering, but for hadara_ask() in hoosh.cyr,
+# which talks to a gateway on this machine.
 
 # Stdlib auto-included via cyrius.cyml [deps]
 

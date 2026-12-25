@@ -31,7 +31,7 @@ enum Frequency {
     FREQ_SPONTANEOUS = 5;
 }
 
-# --- Practice record layout (heap) ---
+# --- Practice record layout ---
 # Offset  Field           Size  Description
 # 0       name_ptr        8     pointer to name string
 # 8       name_len        8     length of name

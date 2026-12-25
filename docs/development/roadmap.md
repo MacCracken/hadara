@@ -24,9 +24,9 @@ Three of the rules decide what can be done from this page:
      `hadara_influenced_by`, `hadara_all_relations`, `hadara_related_by_type`, `hadara_relations_at`
      and `hadara_exchanges_at`. `hadara_connected_at`, the influence chain and lineage already
      skip repeats.
-   - Twelve checks in `tests/hadara.tcyr` expect the doubled numbers and change with it. Tried on a
-     scratch copy on 2026-12-22, without `hadara_influenced_by`, which no test counts: these twelve
-     fail and the other 333 pass.
+   - Thirteen checks in `tests/hadara.tcyr` expect the doubled numbers and change with it. Tried on a
+     scratch copy on 2026-12-25: the twelve in this table and one in `_test_room` fail, and the other 412
+     pass. The one in `_test_room` counts the queries that have fewer than two answers: 2 becomes 4.
 
      | query | was | is |
      |---|---|---|
@@ -43,13 +43,41 @@ Three of the rules decide what can be done from this page:
    - Run `cyrius distlib`: `src/query.cyr` is in the bundle, and CI checks that the bundle is current.
    - Done when no culture's list has the same line twice, both `stats` count 14, and a test walks every
      seeded relation and fails if one has no sentence.
-2. **Make CI refuse a stale lock.** `ci.yml` runs a plain `cyrius deps`, which rewrites a stale
-   `cyrius.lock` instead of failing. Change it to `cyrius deps --locked`. The lock has been the declared
-   closure since 1.2.1, so a fresh checkout passes. Done when a lock with one changed hash fails CI.
-3. **Move `assert` and `bench` out of `[deps].stdlib`** into a `[test] stdlib` list (cyrius 6.7.6), since
-   only tests and benchmarks use them. `dist/hadara.deps` already lists only the four leaves the bundle
-   needs, so this tidies the manifest and changes nothing for a consumer. Done when the build, the tests
-   and the benchmarks pass and `dist/hadara.cyr` is byte-identical.
+2. **Names avatara does not have.** `hadara_traditions` returns three names that avatara 2.17.0 answers with
+   nothing (read on 2026-12-24). Which names take their place is a question about the cultures, so it
+   needs the maintainer's review.
+
+   | hadara culture | returned today | what avatara did |
+   |---|---|---|
+   | Aboriginal Australian | "Indigenous" | retired the label; the figures are under "Kunwinjku", "Kulin" and "Gunaikurnai" |
+   | Arab-Islamic | "Mystic" (and "Angelic", which stands) | retired the label; the Islamic figures are under "Sufi" |
+   | Polynesian | "Polynesian" | has "Hawaiian" and "Māori" |
+
+   - Change the names in `src/bridge.cyr`, and in `tests/hadara.tcyr` the check of Polynesian and the total
+     of 26 names, then run `cyrius distlib`. Done when avatara's `by_tradition()` answers every name with
+     at least one figure.
+3. **Decide where `hadara serve` listens.** It prints a `localhost` address and listens on every interface
+   (`INADDR_ANY` in `cmd_serve`), without authentication. Listening on 127.0.0.1 alone is one word, and it
+   ends access from other machines, so it is the maintainer's decision. `SECURITY.md` and the README
+   describe today's behaviour and change with it.
+4. **Read a request to its end.** `hadara serve` answers what its first read of a connection returns, 4,095
+   bytes at most (`http_serve_one` in `src/main.cyr`). Nothing blocks the repair. Measured on 2026-12-25, for
+   1.2.1 and 1.2.2 alike:
+   - A request in two pieces, 0.3 seconds apart, is answered by its first piece. `GET /li` and `st HTTP/1.1`
+     get a 404; `GET /culture/1` and `2 HTTP/1.1` get culture 1 with a 200.
+   - A request longer than 4,095 bytes is answered, and then the connection is reset, because the rest was
+     never read. The reset can take the answer with it: of 100 curl requests with a 6,000-byte header, 53 lost
+     the body in 1.2.1 and 42 in 1.2.2.
+
+   What to do, tried on a scratch copy the same day:
+   - Read until the empty line or the end of the 5 seconds, whichever is first. Keep the first 4,095 bytes and
+     drop the rest. A loop that stops at 4,095 bytes repairs the request in pieces only: the long one is still
+     reset.
+   - The 5 seconds have to count for the whole request: counted for each read, a client that sends one byte
+     at a time holds the server for as long as it goes on.
+   - Done when `tests/serve.sh` sends a request in two pieces and one with a 6,000-byte header, and both get the
+     right answer whole. Send the long one 20 times or more: today some of them pass. The README
+     names both limits, so that sentence goes then.
 
 The rest is content and structure. It waits for a consumer to say which part it needs.
 
@@ -102,8 +130,8 @@ anywhere in `src/`):
 - Eight `argc() < N` guards each print `usage: hadara <verb> …` to **stdout** and exit 1.
   `ask … [hoosh_port]` and `serve [port]` take an optional trailing positional. Ints are parsed with
   `parse_int`, an alias for `atoi`.
-- `usage()` is a stdout wall that has already drifted from the file's header comment, which lists a
-  `status` verb that does not exist.
+- `usage()` is a stdout wall. The file's header comment repeats the list by hand, and the two had drifted
+  apart until 1.2.2.
 - There is no `--help` or `--version` (`--help` is an "unknown command"), and an unknown command exits
   **0**. The HTTP `streq(path, …)` router is not argv, so it is out of scope.
 
@@ -140,8 +168,8 @@ tag = "<newest>"
 modules = ["dist/cmdit.cyr"]
 ```
 
-**Tests / output-identity bar.** There is nothing to migrate, because nothing exercises the CLI:
-`tests/hadara.tcyr` includes `src/lib.cyr` + `src/seed.cyr`, and `ci.yml` only checks the binary's ELF magic.
+**Tests / output-identity bar.** There is nothing to migrate, because nothing exercises the verbs:
+`tests/hadara.tcyr` includes `src/lib.cyr` + `src/seed.cyr`, and `tests/serve.sh` tests only the server.
 
 - [ ] Before migrating, capture stdout, stderr and exit code for every verb, no arguments, `help`, an
   unknown command, `at -1000`, and each missing-argument arm. Diff afterwards. Only these may differ:
@@ -163,7 +191,7 @@ stiva's `src/main.cyr` is the worked verb-tool migration.
 
 ## Moving the cyrius pin
 
-Tested when the pin went to 6.7.18 (1.2.1):
+Tested when the pin went to 6.7.18 (1.2.1) and to 6.7.24 (1.2.2):
 
 1. Set `[package].cyrius`.
 2. `rm -rf lib && cyrius deps` (`lib/` is git-ignored). Do not use `lib sync --full`: it locks the whole
@@ -184,8 +212,4 @@ that take it.
 
 ## Small corrections to make
 
-- `src/seed.cyr`'s header says "29 cultures". It seeds 50.
-- `CLAUDE.md` links the first-party standards and the shared-crates list under
-  `docs/development/applications/` in agnosticos. Both answer 404 on `main` (2026-12-22), and no public
-  copy was found under another path. Remove the two links, or ask the maintainer where the pages went.
 - agnosticos's registry entry for hadara says 329 assertions. Test counts belong in the CHANGELOG only.

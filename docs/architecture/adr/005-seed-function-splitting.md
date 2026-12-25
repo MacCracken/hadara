@@ -2,6 +2,7 @@
 
 **Status**: Accepted
 **Date**: 2026-04-12
+**Note (2026-12-24)**: the compiler limit is gone. cyrius 6.7.24 compiles and runs a function of 6,000 statements and 300 local variables. The split stays, because it keeps the file readable. Since 1.2.2 the arrays that a phase function fills are static and stand above it, instead of coming from `alloc()`.
 
 ## Context
 
@@ -30,6 +31,6 @@ Split `hadara_seed()` into 7 phase functions called sequentially:
 
 ## Consequences
 
-- Adding a new culture requires: adding to `hadara_seed_cultures()`, adding a CID_ constant, adding sub-entities in the appropriate phase function
+- Adding a new culture requires: adding to `hadara_seed_cultures()`, adding a CID_ constant, adding sub-entities in the appropriate phase function, with a static array above it for each
 - Relation composites must be built inline (no sharing allocated records across functions)
 - `var` declarations must not be redeclared within a function (Cyrius restriction)

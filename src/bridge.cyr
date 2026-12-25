@@ -15,12 +15,11 @@
 # ================================================================
 # avatara tradition mapping
 # ================================================================
-# Returns a vec of tradition name strings for a given culture ID.
+# Writes the tradition names (C strings) of a culture to out_buf, `max` at most,
+# and returns how many it wrote. No culture has more than 4.
 # Caller uses these with avatara's by_tradition(name) function.
-
 fn hadara_traditions(culture_id, out_buf, max) {
-    var count = 0;
-
+    if (max < 1) { return 0; }
     # 0: Egyptian → "Egyptian"
     if (culture_id == 0) {
         store64(out_buf, "Egyptian");
@@ -34,8 +33,11 @@ fn hadara_traditions(culture_id, out_buf, max) {
     # 2: Vedic-Hindu → "Hindu", "Buddhist", "Jain", "Vedic"
     if (culture_id == 2) {
         store64(out_buf, "Hindu");
+        if (max < 2) { return 1; }
         store64(out_buf + 8, "Buddhist");
+        if (max < 3) { return 2; }
         store64(out_buf + 16, "Jain");
+        if (max < 4) { return 3; }
         store64(out_buf + 24, "Vedic");
         return 4;
     }
@@ -47,6 +49,7 @@ fn hadara_traditions(culture_id, out_buf, max) {
     # 4: Japanese → "Shinto", "Buddhist"
     if (culture_id == 4) {
         store64(out_buf, "Shinto");
+        if (max < 2) { return 1; }
         store64(out_buf + 8, "Buddhist");
         return 2;
     }
@@ -80,6 +83,7 @@ fn hadara_traditions(culture_id, out_buf, max) {
     # 11: Chinese → "Taoist", "Buddhist"
     if (culture_id == 11) {
         store64(out_buf, "Taoist");
+        if (max < 2) { return 1; }
         store64(out_buf + 8, "Buddhist");
         return 2;
     }
@@ -91,6 +95,7 @@ fn hadara_traditions(culture_id, out_buf, max) {
     # 13: Arab-Islamic → "Angelic", "Mystic"
     if (culture_id == 13) {
         store64(out_buf, "Angelic");
+        if (max < 2) { return 1; }
         store64(out_buf + 8, "Mystic");
         return 2;
     }
@@ -114,6 +119,7 @@ fn hadara_traditions(culture_id, out_buf, max) {
     # 18: Jewish → "Kabbalah", "Angelic"
     if (culture_id == 18) {
         store64(out_buf, "Kabbalah");
+        if (max < 2) { return 1; }
         store64(out_buf + 8, "Angelic");
         return 2;
     }
@@ -133,10 +139,11 @@ fn hadara_traditions(culture_id, out_buf, max) {
 # ================================================================
 # itihas civilization mapping
 # ================================================================
-# Returns itihas civilization name strings for a given culture ID.
+# Writes the itihas civilization names (C strings) of a culture to out_buf, `max`
+# at most, and returns how many it wrote. No culture has more than 4.
 # Caller uses these with itihas civ lookup functions.
-
 fn hadara_civilizations(culture_id, out_buf, max) {
+    if (max < 1) { return 0; }
     # 0: Egyptian
     if (culture_id == 0) {
         store64(out_buf, "Ancient Egypt");
@@ -145,23 +152,22 @@ fn hadara_civilizations(culture_id, out_buf, max) {
     # 1: Persian
     if (culture_id == 1) {
         store64(out_buf, "Persian Empire");
-        if (max >= 3) {
-            store64(out_buf + 8, "Parthian Empire");
-            store64(out_buf + 16, "Sassanid Empire");
-            return 3;
-        }
-        return 1;
+        if (max < 2) { return 1; }
+        store64(out_buf + 8, "Parthian Empire");
+        if (max < 3) { return 2; }
+        store64(out_buf + 16, "Sassanid Empire");
+        return 3;
     }
     # 2: Vedic-Hindu
     if (culture_id == 2) {
         store64(out_buf, "Indus Valley");
-        if (max >= 4) {
-            store64(out_buf + 8, "Chola Dynasty");
-            store64(out_buf + 16, "Vijayanagara Empire");
-            store64(out_buf + 24, "Maratha Empire");
-            return 4;
-        }
-        return 1;
+        if (max < 2) { return 1; }
+        store64(out_buf + 8, "Chola Dynasty");
+        if (max < 3) { return 2; }
+        store64(out_buf + 16, "Vijayanagara Empire");
+        if (max < 4) { return 3; }
+        store64(out_buf + 24, "Maratha Empire");
+        return 4;
     }
     # 3: Ancient Greek
     if (culture_id == 3) {
@@ -176,12 +182,11 @@ fn hadara_civilizations(culture_id, out_buf, max) {
     # 5: West African Mande
     if (culture_id == 5) {
         store64(out_buf, "Ghana Empire");
-        if (max >= 3) {
-            store64(out_buf + 8, "Mali Empire");
-            store64(out_buf + 16, "Songhai Empire");
-            return 3;
-        }
-        return 1;
+        if (max < 2) { return 1; }
+        store64(out_buf + 8, "Mali Empire");
+        if (max < 3) { return 2; }
+        store64(out_buf + 16, "Songhai Empire");
+        return 3;
     }
     # 6: Scottish Gaelic → (no direct itihas civilization)
     if (culture_id == 6) { return 0; }
@@ -212,11 +217,9 @@ fn hadara_civilizations(culture_id, out_buf, max) {
     # 13: Arab-Islamic
     if (culture_id == 13) {
         store64(out_buf, "Arab Caliphates");
-        if (max >= 2) {
-            store64(out_buf + 8, "Ottoman Empire");
-            return 2;
-        }
-        return 1;
+        if (max < 2) { return 1; }
+        store64(out_buf + 8, "Ottoman Empire");
+        return 2;
     }
     # 14: Korean
     if (culture_id == 14) {
@@ -228,21 +231,18 @@ fn hadara_civilizations(culture_id, out_buf, max) {
     # 16: Mesopotamian
     if (culture_id == 16) {
         store64(out_buf, "Mesopotamia");
-        if (max >= 3) {
-            store64(out_buf + 8, "Assyrian Empire");
-            store64(out_buf + 16, "Hittite Empire");
-            return 3;
-        }
-        return 1;
+        if (max < 2) { return 1; }
+        store64(out_buf + 8, "Assyrian Empire");
+        if (max < 3) { return 2; }
+        store64(out_buf + 16, "Hittite Empire");
+        return 3;
     }
     # 17: Mongol
     if (culture_id == 17) {
         store64(out_buf, "Mongol Empire");
-        if (max >= 2) {
-            store64(out_buf + 8, "Timurid Empire");
-            return 2;
-        }
-        return 1;
+        if (max < 2) { return 1; }
+        store64(out_buf + 8, "Timurid Empire");
+        return 2;
     }
     # 18: Jewish → (no single itihas civ — diaspora culture)
     if (culture_id == 18) { return 0; }
@@ -254,11 +254,9 @@ fn hadara_civilizations(culture_id, out_buf, max) {
     # 20: Polynesian
     if (culture_id == 20) {
         store64(out_buf, "Tonga Empire");
-        if (max >= 2) {
-            store64(out_buf + 8, "Hawaiian Kingdom");
-            return 2;
-        }
-        return 1;
+        if (max < 2) { return 1; }
+        store64(out_buf + 8, "Hawaiian Kingdom");
+        return 2;
     }
     return 0;
 }

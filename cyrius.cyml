@@ -4,7 +4,7 @@ version = "${file:VERSION}"
 description = "Hadara — Culture as a first-class entity. Cultures with practices, values, art forms, lineage, evolution, diaspora, and relationships."
 license = "GPL-3.0-only"
 language = "cyrius"
-cyrius = "6.7.18"
+cyrius = "6.7.24"
 repository = "https://github.com/MacCracken/hadara"
 
 [build]
@@ -33,4 +33,8 @@ modules = [
 ]
 
 [deps]
-stdlib = ["string", "fmt", "alloc", "io", "vec", "str", "hashmap", "args", "syscalls", "tagged", "assert", "bench", "freelist", "chrono", "bayan", "math", "regex", "net", "http", "fs", "sakshi"]
+stdlib = ["string", "fmt", "alloc", "io", "vec", "str", "hashmap", "args", "syscalls", "tagged", "freelist", "chrono", "bayan", "math", "regex", "net", "http", "fs", "sakshi"]
+
+# Only `cyrius test` and `cyrius bench` compile these two.
+[test]
+stdlib = ["assert", "bench"]

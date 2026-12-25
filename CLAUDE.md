@@ -8,11 +8,9 @@
 - **License**: GPL-3.0-only
 - **Language**: Cyrius (native, not ported from Rust)
 - **Version**: SemVer, version file at `VERSION` (manifest derives via `${file:VERSION}`)
-- **Toolchain**: Cyrius 6.7.18 (pinned in `cyrius.cyml` `[package].cyrius`)
-- **Status**: v1.2.1 — 50 cultures, 345 assertions, 33 benchmarks, CLI + HTTP + library + dist bundle
+- **Toolchain**: Cyrius 6.7.24 (pinned in `cyrius.cyml` `[package].cyrius`)
+- **Status**: v1.2.2 — 50 cultures, 425 assertions, 33 benchmarks, CLI + HTTP + library + dist bundle
 - **Genesis repo**: [agnosticos](https://github.com/MacCracken/agnosticos)
-- **Standards**: [First-Party Standards](https://github.com/MacCracken/agnosticos/blob/main/docs/development/applications/first-party-standards.md)
-- **Shared crates**: [shared-crates.md](https://github.com/MacCracken/agnosticos/blob/main/docs/development/applications/shared-crates.md)
 
 ## Consumers
 
@@ -32,7 +30,7 @@
 ```
 src/
   lib.cyr         — public API (includes all modules)
-  main.cyr        — CLI (13 commands) + HTTP server (9 endpoints)
+  main.cyr        — CLI (12 commands) + HTTP server (9 endpoints)
   seed.cyr        — 50 pre-built cultures (7 seed functions, cited)
   culture.cyr     — Culture entity (336 bytes), CultureStatus, CultureId enum
   practice.cyr    — Practice, PracticeCategory, Frequency
@@ -85,10 +83,11 @@ cyrius build src/main.cyr build/hadara
 ./build/hadara at -1000          # cultures in 1000 BCE
 ./build/hadara search Maya       # search by name
 ./build/hadara stats             # corpus statistics
-./build/hadara serve 8391        # HTTP JSON API
+./build/hadara serve 8391        # HTTP JSON API, on every interface
 
 # Run tests
 cyrius test tests/hadara.tcyr
+tests/serve.sh build/hadara      # the server against clients that misbehave
 
 # Regenerate the consumer bundle (dist/hadara.cyr)
 cyrius distlib
@@ -100,7 +99,7 @@ cyrius distlib
 
 0. Read roadmap, CHANGELOG, and open issues — know what was intended before auditing what was built
 1. Build check: `cyrius deps && CYRIUS_DCE=1 cyrius build src/main.cyr build/hadara`
-2. Test sweep: `cyrius test tests/hadara.tcyr` — all 345 assertions pass
+2. Test sweep: `cyrius test tests/hadara.tcyr` — all 425 assertions pass
 3. Internal deep review — correctness (culture data accuracy vs. cited sources), completeness (all fields populated), relationships (graph consistency), consumer API correctness
 4. External research — are dates accurate? newer scholarship? missing cultures that consumers need?
 5. Build + test again — must be clean after review

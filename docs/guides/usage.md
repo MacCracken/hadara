@@ -2,20 +2,18 @@
 
 ## As a Library
 
-Include hadara in your Cyrius program:
+Name the standard library leaves hadara needs in your `cyrius.cyml`. They are the ones in
+`dist/hadara.deps`:
+
+```toml
+[deps]
+stdlib = ["string", "alloc", "str", "fmt", "syscalls"]
+```
+
+Then include the bundle, and `src/seed.cyr` if you want the 50 cultures:
 
 ```cyrius
-include "lib/string.cyr"
-include "lib/alloc.cyr"
-include "lib/str.cyr"
-include "lib/vec.cyr"
-include "lib/syscalls.cyr"
-
-# Helper functions needed by hoosh.cyr
-fn to_cstr(s) { ... }
-fn str_builder_add_buf(sb, ptr, len) { ... }
-
-include "src/lib.cyr"
+include "dist/hadara.cyr"
 include "src/seed.cyr"
 
 fn main() {
@@ -25,9 +23,21 @@ fn main() {
     # ... your code here ...
     return 0;
 }
-var exit_code = main();
-syscall(60, exit_code);
+fn _entry() {
+    var r = main();
+    syscall(SYS_EXIT, r);
+    return 0;
+}
+_entry();
 ```
+
+The bundle needs cyrius 6.7.2 or later.
+
+`hadara_init()` and `hadara_seed()` may be called inside an allocation scope (`alloc_push`): the registry,
+the transition log and the 50 cultures are static storage and outlive it. For a culture of your own, the
+registry keeps the pointers that `hadara_add()` and `hadara_set_*()` are given and copies nothing, so those
+strings and arrays have to live as long as the culture. What `hadara_context()`, `hadara_context_json()`,
+`hadara_display_rule()` and `hadara_ask()` return comes from `alloc()` and goes with the scope.
 
 ## Querying Cultures
 
@@ -216,7 +226,9 @@ var ctx = hadara_context(CID_JAPANESE);
 
 ```cyrius
 var response = hadara_ask(CID_JAPANESE, "What is the significance of tea ceremony?", 8088);
-# POSTs to hoosh /v1/chat/completions with Japanese cultural context as system prompt
+# POSTs to hoosh /v1/chat/completions with Japanese cultural context as system prompt.
+# Returns the response body as a C string (64 KB of response at most), or 0: unknown
+# culture, or no gateway on that port of 127.0.0.1.
 ```
 
 ## Subcultures

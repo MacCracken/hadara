@@ -15,8 +15,8 @@ src/
   artifact.cyr      Artifact (material culture, 9 categories)
   relation.cyr      CultureRelation, RelationType (7 types)
   ─── Storage ───
-  registry.cyr      In-memory culture registry (256 max, bump-allocated)
-  seed.cyr          50 pre-built cultures (split into 7 seed functions)
+  registry.cyr      In-memory culture registry (256 max, static storage)
+  seed.cyr          50 pre-built cultures (split into 7 seed functions, static storage)
   ─── Query ───
   query.cyr         20+ query types: temporal, graph, search, diaspora
   ─── Consumer ───
@@ -27,8 +27,9 @@ src/
   hoosh.cyr         LLM context builder + ask endpoint
 
 tests/
-  hadara.tcyr       345 assertions across 12 test sections
+  hadara.tcyr       425 assertions across 13 test sections
   hadara.bcyr       33 benchmarks across 8 tiers
+  serve.sh          The HTTP server against clients that misbehave
 
 docs/
   sources/          7 per-module academic citation files (40+ references)
@@ -63,7 +64,7 @@ docs/
              ▼             ▼             ▼
        ┌───────────────────────────────────────┐
        │              main.cyr                 │
-       │  CLI (13 commands) + HTTP (9 routes)  │
+       │  CLI (12 commands) + HTTP (9 routes)  │
        └──────────────────┬────────────────────┘
                           │
                     ┌─────┴──────┐
@@ -100,7 +101,9 @@ docs/
 
 4. **String-based cross-references** — bridge.cyr maps culture IDs to avatara tradition names and itihas civilization names via string matching. No binary dependency on either project.
 
-5. **Seed function splitting** — `hadara_seed()` dispatches to 7 sub-functions to stay within Cyrius compiler limits (~500 statements per function).
+5. **Seed function splitting** — `hadara_seed()` dispatches to 7 sub-functions. The compiler of the time could not take it in one; cyrius 6.7.24 compiles a function of 6,000 statements, so the split now only keeps the file readable.
+
+6. **Static tables** — the registry, the transition log and the arrays of the seeded cultures are module-scope arrays. A block taken from `alloc()` would belong to whatever allocation scope the caller had open, and would be given back with it. The registry copies nothing: a string or an array that a caller hands to `hadara_add()` or `hadara_set_*()` has to live as long as the culture.
 
 ## Dependencies
 

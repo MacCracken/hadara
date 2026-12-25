@@ -1,6 +1,6 @@
 # seed.cyr -- Pre-built culture data
 #
-# 29 cultures with verified dates, endonyms, and descriptions.
+# 50 cultures with verified dates, endonyms, and descriptions.
 # All data sourced from academic references — see docs/sources/.
 #
 # Sources: Shaw (2000), Brosius (2006), Basham (1967), Boardman (1970--2005),
@@ -82,6 +82,58 @@ fn hadara_seed_cultures() {
     return hadara_count;
 }
 
+# The arrays that a seed function fills stand above it. They are static for the
+# reason the registry is (registry.cyr): the records point at them, so a block
+# from alloc() would go with the caller's allocation scope and leave the culture
+# pointing at reused memory. No seed function calls alloc().
+var _hadara_seed_hp_practices[PRACTICE_SIZE * 4 / 8];
+var _hadara_seed_v_practices[PRACTICE_SIZE * 3 / 8];
+var _hadara_seed_j_practices[PRACTICE_SIZE * 3 / 8];
+var _hadara_seed_hp_arts[ART_FORM_SIZE * 4 / 8];
+var _hadara_seed_j_arts[ART_FORM_SIZE * 4 / 8];
+var _hadara_seed_wa_arts[ART_FORM_SIZE * 3 / 8];
+var _hadara_seed_hp_figs[FIGURE_SIZE * 3 / 8];
+var _hadara_seed_pe_figs[FIGURE_SIZE * 2 / 8];
+var _hadara_seed_v_texts[TEXT_SIZE * 2 / 8];
+var _hadara_seed_pe_texts[TEXT_SIZE / 8];
+var _hadara_seed_n_texts[TEXT_SIZE * 2 / 8];
+var _hadara_seed_gr_texts[TEXT_SIZE * 2 / 8];
+var _hadara_seed_jp_texts[TEXT_SIZE * 2 / 8];
+var _hadara_seed_wa_texts[TEXT_SIZE / 8];
+var _hadara_seed_ma_texts[TEXT_SIZE / 8];
+var _hadara_seed_eg_artifacts[ARTIFACT_SIZE * 3 / 8];
+var _hadara_seed_jp_artifacts[ARTIFACT_SIZE * 3 / 8];
+var _hadara_seed_no_artifacts[ARTIFACT_SIZE * 3 / 8];
+var _hadara_seed_ro_artifacts[ARTIFACT_SIZE * 3 / 8];
+var _hadara_seed_hp_artifacts[ARTIFACT_SIZE * 3 / 8];
+var _hadara_seed_wa_artifacts[ARTIFACT_SIZE * 3 / 8];
+var _hadara_seed_ch_artifacts[ARTIFACT_SIZE * 3 / 8];
+var _hadara_seed_ma_artifacts[ARTIFACT_SIZE * 2 / 8];
+var _hadara_seed_ab_artifacts[ARTIFACT_SIZE * 2 / 8];
+var _hadara_seed_rels[RELATION_SIZE * 3 / 8];
+var _hadara_seed_eg_practices[PRACTICE_SIZE * 3 / 8];
+var _hadara_seed_eg_arts[ART_FORM_SIZE * 3 / 8];
+var _hadara_seed_eg_figs[FIGURE_SIZE * 2 / 8];
+var _hadara_seed_eg_texts[TEXT_SIZE * 2 / 8];
+var _hadara_seed_gr_practices[PRACTICE_SIZE * 3 / 8];
+var _hadara_seed_gr_arts[ART_FORM_SIZE * 3 / 8];
+var _hadara_seed_gr_figs[FIGURE_SIZE * 2 / 8];
+var _hadara_seed_no_practices[PRACTICE_SIZE * 3 / 8];
+var _hadara_seed_no_arts[ART_FORM_SIZE * 3 / 8];
+var _hadara_seed_ch_practices[PRACTICE_SIZE * 3 / 8];
+var _hadara_seed_ch_arts[ART_FORM_SIZE * 3 / 8];
+var _hadara_seed_ch_figs[FIGURE_SIZE * 2 / 8];
+var _hadara_seed_ch_texts[TEXT_SIZE * 2 / 8];
+var _hadara_seed_ma_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_ma_arts[ART_FORM_SIZE * 3 / 8];
+var _hadara_seed_ab_practices[PRACTICE_SIZE * 3 / 8];
+var _hadara_seed_ab_arts[ART_FORM_SIZE * 3 / 8];
+var _hadara_seed_sc_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_sc_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_ro_practices[PRACTICE_SIZE * 3 / 8];
+var _hadara_seed_ro_arts[ART_FORM_SIZE * 3 / 8];
+var _hadara_seed_ro_figs[FIGURE_SIZE * 2 / 8];
+
 fn hadara_seed_subentities() {
     var p = 0;
     var a = 0;
@@ -93,7 +145,7 @@ fn hadara_seed_subentities() {
     # --- Seed practices ---
 
     # Hip-Hop practices — Chang (2005), Schloss (2009)
-    var hp_practices = alloc(PRACTICE_SIZE * 4);
+    var hp_practices = &_hadara_seed_hp_practices;
     p = hp_practices;
     store64(p + PRACTICE_NAME_PTR, "Cypher");
     store64(p + PRACTICE_NAME_LEN, 6);
@@ -121,7 +173,7 @@ fn hadara_seed_subentities() {
     hadara_set_practices(CID_HIPHOP, hp_practices, 4);
 
     # Vedic practices — Flood (1996)
-    var v_practices = alloc(PRACTICE_SIZE * 3);
+    var v_practices = &_hadara_seed_v_practices;
     p = v_practices;
     store64(p + PRACTICE_NAME_PTR, "Puja");
     store64(p + PRACTICE_NAME_LEN, 4);
@@ -143,7 +195,7 @@ fn hadara_seed_subentities() {
     hadara_set_practices(CID_VEDIC, v_practices, 3);
 
     # Japanese practices — Varley (2000), Friday (1997)
-    var j_practices = alloc(PRACTICE_SIZE * 3);
+    var j_practices = &_hadara_seed_j_practices;
     p = j_practices;
     store64(p + PRACTICE_NAME_PTR, "Chado");
     store64(p + PRACTICE_NAME_LEN, 5);
@@ -166,8 +218,8 @@ fn hadara_seed_subentities() {
 
     # --- Seed art forms ---
 
-    # Hip-Hop art forms ��� Rose (1994), Fricke & Ahearn (2002)
-    var hp_arts = alloc(ART_FORM_SIZE * 4);
+    # Hip-Hop art forms — Rose (1994), Fricke & Ahearn (2002)
+    var hp_arts = &_hadara_seed_hp_arts;
     a = hp_arts;
     store64(a + ART_FORM_NAME_PTR, "MCing");
     store64(a + ART_FORM_NAME_LEN, 5);
@@ -187,7 +239,7 @@ fn hadara_seed_subentities() {
     hadara_set_art_forms(CID_HIPHOP, hp_arts, 4);
 
     # Japanese art forms — Varley (2000), Nakata (1973)
-    var j_arts = alloc(ART_FORM_SIZE * 4);
+    var j_arts = &_hadara_seed_j_arts;
     a = j_arts;
     store64(a + ART_FORM_NAME_PTR, "Shodo");
     store64(a + ART_FORM_NAME_LEN, 5);
@@ -207,7 +259,7 @@ fn hadara_seed_subentities() {
     hadara_set_art_forms(CID_JAPANESE, j_arts, 4);
 
     # West African art forms — Nettl et al. (1998--2002), Vansina (1985)
-    var wa_arts = alloc(ART_FORM_SIZE * 3);
+    var wa_arts = &_hadara_seed_wa_arts;
     a = wa_arts;
     store64(a + ART_FORM_NAME_PTR, "Griot Storytelling");
     store64(a + ART_FORM_NAME_LEN, 18);
@@ -225,7 +277,7 @@ fn hadara_seed_subentities() {
     # --- Seed figures ---
 
     # Hip-Hop — Chang (2005), KRS-One (2009)
-    var hp_figs = alloc(FIGURE_SIZE * 3);
+    var hp_figs = &_hadara_seed_hp_figs;
     f = hp_figs;
     store64(f + FIGURE_NAME_PTR, "DJ Kool Herc");
     store64(f + FIGURE_NAME_LEN, 12);
@@ -250,7 +302,7 @@ fn hadara_seed_subentities() {
     hadara_set_figures(CID_HIPHOP, hp_figs, 3);
 
     # Persian — Brosius (2006), Boyce (2001)
-    var pe_figs = alloc(FIGURE_SIZE * 2);
+    var pe_figs = &_hadara_seed_pe_figs;
     f = pe_figs;
     store64(f + FIGURE_NAME_PTR, "Cyrus the Great");
     store64(f + FIGURE_NAME_LEN, 15);
@@ -270,7 +322,7 @@ fn hadara_seed_subentities() {
     # --- Seed texts ---
 
     # Vedic — Witzel (2003), Flood (1996)
-    var v_texts = alloc(TEXT_SIZE * 2);
+    var v_texts = &_hadara_seed_v_texts;
     t = v_texts;
     store64(t + TEXT_TITLE_PTR, "Rigveda");
     store64(t + TEXT_TITLE_LEN, 7);
@@ -288,7 +340,7 @@ fn hadara_seed_subentities() {
     hadara_set_texts(CID_VEDIC, v_texts, 2);
 
     # Persian — Boyce (2001)
-    var pe_texts = alloc(TEXT_SIZE * 1);
+    var pe_texts = &_hadara_seed_pe_texts;
     t = pe_texts;
     store64(t + TEXT_TITLE_PTR, "Avesta");
     store64(t + TEXT_TITLE_LEN, 6);
@@ -299,7 +351,7 @@ fn hadara_seed_subentities() {
     hadara_set_texts(CID_PERSIAN, pe_texts, 1);
 
     # Norse — Larrington (2014)
-    var n_texts = alloc(TEXT_SIZE * 2);
+    var n_texts = &_hadara_seed_n_texts;
     t = n_texts;
     store64(t + TEXT_TITLE_PTR, "Poetic Edda");
     store64(t + TEXT_TITLE_LEN, 11);
@@ -317,7 +369,7 @@ fn hadara_seed_subentities() {
     hadara_set_texts(CID_NORSE, n_texts, 2);
 
     # Greek texts — Boardman (1970--2005)
-    var gr_texts = alloc(TEXT_SIZE * 2);
+    var gr_texts = &_hadara_seed_gr_texts;
     t = gr_texts;
     store64(t + TEXT_TITLE_PTR, "Iliad");
     store64(t + TEXT_TITLE_LEN, 5);
@@ -335,7 +387,7 @@ fn hadara_seed_subentities() {
     hadara_set_texts(CID_GREEK, gr_texts, 2);
 
     # Japanese texts — Keene (1976--1999), Philippi (1968)
-    var jp_texts = alloc(TEXT_SIZE * 2);
+    var jp_texts = &_hadara_seed_jp_texts;
     t = jp_texts;
     store64(t + TEXT_TITLE_PTR, "Kojiki");
     store64(t + TEXT_TITLE_LEN, 6);
@@ -353,7 +405,7 @@ fn hadara_seed_subentities() {
     hadara_set_texts(CID_JAPANESE, jp_texts, 2);
 
     # West African texts — Vansina (1985), Niane (1965)
-    var wa_texts = alloc(TEXT_SIZE * 1);
+    var wa_texts = &_hadara_seed_wa_texts;
     t = wa_texts;
     store64(t + TEXT_TITLE_PTR, "Sundiata Epic");
     store64(t + TEXT_TITLE_LEN, 13);
@@ -364,7 +416,7 @@ fn hadara_seed_subentities() {
     hadara_set_texts(CID_WESTAFRICAN, wa_texts, 1);
 
     # Maya texts — Coe (2015)
-    var ma_texts = alloc(TEXT_SIZE * 1);
+    var ma_texts = &_hadara_seed_ma_texts;
     t = ma_texts;
     store64(t + TEXT_TITLE_PTR, "Popol Vuh");
     store64(t + TEXT_TITLE_LEN, 9);
@@ -377,7 +429,7 @@ fn hadara_seed_subentities() {
     # --- Seed artifacts ---
 
     # Egyptian artifacts — Shaw (2000), Prown (1982)
-    var eg_artifacts = alloc(ARTIFACT_SIZE * 3);
+    var eg_artifacts = &_hadara_seed_eg_artifacts;
     art = eg_artifacts;
     store64(art + ARTIFACT_NAME_PTR, "Sarcophagus");
     store64(art + ARTIFACT_NAME_LEN, 11);
@@ -393,7 +445,7 @@ fn hadara_seed_subentities() {
     hadara_set_artifacts(CID_EGYPTIAN, eg_artifacts, 3);
 
     # Japanese artifacts — Varley (2000)
-    var jp_artifacts = alloc(ARTIFACT_SIZE * 3);
+    var jp_artifacts = &_hadara_seed_jp_artifacts;
     art = jp_artifacts;
     store64(art + ARTIFACT_NAME_PTR, "Katana");
     store64(art + ARTIFACT_NAME_LEN, 6);
@@ -409,7 +461,7 @@ fn hadara_seed_subentities() {
     hadara_set_artifacts(CID_JAPANESE, jp_artifacts, 3);
 
     # Norse artifacts — Price (2019)
-    var no_artifacts = alloc(ARTIFACT_SIZE * 3);
+    var no_artifacts = &_hadara_seed_no_artifacts;
     art = no_artifacts;
     store64(art + ARTIFACT_NAME_PTR, "Longship");
     store64(art + ARTIFACT_NAME_LEN, 8);
@@ -425,7 +477,7 @@ fn hadara_seed_subentities() {
     hadara_set_artifacts(CID_NORSE, no_artifacts, 3);
 
     # Roman artifacts — Boatwright (2012)
-    var ro_artifacts = alloc(ARTIFACT_SIZE * 3);
+    var ro_artifacts = &_hadara_seed_ro_artifacts;
     art = ro_artifacts;
     store64(art + ARTIFACT_NAME_PTR, "Gladius");
     store64(art + ARTIFACT_NAME_LEN, 7);
@@ -441,7 +493,7 @@ fn hadara_seed_subentities() {
     hadara_set_artifacts(CID_ROMAN, ro_artifacts, 3);
 
     # Hip-Hop artifacts — Chang (2005)
-    var hp_artifacts = alloc(ARTIFACT_SIZE * 3);
+    var hp_artifacts = &_hadara_seed_hp_artifacts;
     art = hp_artifacts;
     store64(art + ARTIFACT_NAME_PTR, "Turntable");
     store64(art + ARTIFACT_NAME_LEN, 9);
@@ -457,7 +509,7 @@ fn hadara_seed_subentities() {
     hadara_set_artifacts(CID_HIPHOP, hp_artifacts, 3);
 
     # West African artifacts — Connah (2015)
-    var wa_artifacts = alloc(ARTIFACT_SIZE * 3);
+    var wa_artifacts = &_hadara_seed_wa_artifacts;
     art = wa_artifacts;
     store64(art + ARTIFACT_NAME_PTR, "Djembe");
     store64(art + ARTIFACT_NAME_LEN, 6);
@@ -473,7 +525,7 @@ fn hadara_seed_subentities() {
     hadara_set_artifacts(CID_WESTAFRICAN, wa_artifacts, 3);
 
     # Chinese artifacts — Stearns (2001)
-    var ch_artifacts = alloc(ARTIFACT_SIZE * 3);
+    var ch_artifacts = &_hadara_seed_ch_artifacts;
     art = ch_artifacts;
     store64(art + ARTIFACT_NAME_PTR, "Jian Sword");
     store64(art + ARTIFACT_NAME_LEN, 10);
@@ -489,7 +541,7 @@ fn hadara_seed_subentities() {
     hadara_set_artifacts(CID_CHINESE, ch_artifacts, 3);
 
     # Maya artifacts — Coe (2015)
-    var ma_artifacts = alloc(ARTIFACT_SIZE * 2);
+    var ma_artifacts = &_hadara_seed_ma_artifacts;
     art = ma_artifacts;
     store64(art + ARTIFACT_NAME_PTR, "Jade Mask");
     store64(art + ARTIFACT_NAME_LEN, 9);
@@ -501,7 +553,7 @@ fn hadara_seed_subentities() {
     hadara_set_artifacts(CID_MAYA, ma_artifacts, 2);
 
     # Aboriginal artifacts — Flood (2006)
-    var ab_artifacts = alloc(ARTIFACT_SIZE * 2);
+    var ab_artifacts = &_hadara_seed_ab_artifacts;
     art = ab_artifacts;
     store64(art + ARTIFACT_NAME_PTR, "Boomerang");
     store64(art + ARTIFACT_NAME_LEN, 9);
@@ -515,7 +567,7 @@ fn hadara_seed_subentities() {
     # --- Seed relations ---
 
     # Persian-Egyptian exchange — Briant (2002): 525-404 BCE
-    var rels = alloc(RELATION_SIZE * 3);
+    var rels = &_hadara_seed_rels;
     r = rels;
     store64(r + RELATION_SOURCE, CID_PERSIAN);
     store64(r + RELATION_TARGET, CID_EGYPTIAN);
@@ -543,7 +595,7 @@ fn hadara_seed_subentities() {
     hadara_set_relations(CID_HIPHOP, rels + RELATION_SIZE * 2, 1);
 
     # --- Egyptian practices — Shaw (2000), Eliade (1959) ---
-    var eg_practices = alloc(PRACTICE_SIZE * 3);
+    var eg_practices = &_hadara_seed_eg_practices;
     p = eg_practices;
     store64(p + PRACTICE_NAME_PTR, "Mummification");
     store64(p + PRACTICE_NAME_LEN, 13);
@@ -565,7 +617,7 @@ fn hadara_seed_subentities() {
     hadara_set_practices(CID_EGYPTIAN, eg_practices, 3);
 
     # --- Egyptian art forms — Shaw (2000) ---
-    var eg_arts = alloc(ART_FORM_SIZE * 3);
+    var eg_arts = &_hadara_seed_eg_arts;
     a = eg_arts;
     store64(a + ART_FORM_NAME_PTR, "Hieroglyphic Writing");
     store64(a + ART_FORM_NAME_LEN, 20);
@@ -581,7 +633,7 @@ fn hadara_seed_subentities() {
     hadara_set_art_forms(CID_EGYPTIAN, eg_arts, 3);
 
     # --- Egyptian figures — Shaw (2000), Hornblower & Spawforth (2012) ---
-    var eg_figs = alloc(FIGURE_SIZE * 2);
+    var eg_figs = &_hadara_seed_eg_figs;
     f = eg_figs;
     store64(f + FIGURE_NAME_PTR, "Imhotep");
     store64(f + FIGURE_NAME_LEN, 7);
@@ -599,7 +651,7 @@ fn hadara_seed_subentities() {
     hadara_set_figures(CID_EGYPTIAN, eg_figs, 2);
 
     # --- Egyptian texts — Faulkner (1969) ---
-    var eg_texts = alloc(TEXT_SIZE * 2);
+    var eg_texts = &_hadara_seed_eg_texts;
     t = eg_texts;
     store64(t + TEXT_TITLE_PTR, "Book of the Dead");
     store64(t + TEXT_TITLE_LEN, 16);
@@ -617,7 +669,7 @@ fn hadara_seed_subentities() {
     hadara_set_texts(CID_EGYPTIAN, eg_texts, 2);
 
     # --- Greek practices — Boardman (1970--2005) ---
-    var gr_practices = alloc(PRACTICE_SIZE * 3);
+    var gr_practices = &_hadara_seed_gr_practices;
     p = gr_practices;
     store64(p + PRACTICE_NAME_PTR, "Olympic Games");
     store64(p + PRACTICE_NAME_LEN, 13);
@@ -639,7 +691,7 @@ fn hadara_seed_subentities() {
     hadara_set_practices(CID_GREEK, gr_practices, 3);
 
     # --- Greek art forms ---
-    var gr_arts = alloc(ART_FORM_SIZE * 3);
+    var gr_arts = &_hadara_seed_gr_arts;
     a = gr_arts;
     store64(a + ART_FORM_NAME_PTR, "Tragedy");
     store64(a + ART_FORM_NAME_LEN, 7);
@@ -655,7 +707,7 @@ fn hadara_seed_subentities() {
     hadara_set_art_forms(CID_GREEK, gr_arts, 3);
 
     # --- Greek figures ---
-    var gr_figs = alloc(FIGURE_SIZE * 2);
+    var gr_figs = &_hadara_seed_gr_figs;
     f = gr_figs;
     store64(f + FIGURE_NAME_PTR, "Socrates");
     store64(f + FIGURE_NAME_LEN, 8);
@@ -673,7 +725,7 @@ fn hadara_seed_subentities() {
     hadara_set_figures(CID_GREEK, gr_figs, 2);
 
     # --- Norse practices — Price (2019) ---
-    var no_practices = alloc(PRACTICE_SIZE * 3);
+    var no_practices = &_hadara_seed_no_practices;
     p = no_practices;
     store64(p + PRACTICE_NAME_PTR, "Blot");
     store64(p + PRACTICE_NAME_LEN, 4);
@@ -695,7 +747,7 @@ fn hadara_seed_subentities() {
     hadara_set_practices(CID_NORSE, no_practices, 3);
 
     # --- Norse art forms ---
-    var no_arts = alloc(ART_FORM_SIZE * 3);
+    var no_arts = &_hadara_seed_no_arts;
     a = no_arts;
     store64(a + ART_FORM_NAME_PTR, "Skaldic Poetry");
     store64(a + ART_FORM_NAME_LEN, 14);
@@ -711,7 +763,7 @@ fn hadara_seed_subentities() {
     hadara_set_art_forms(CID_NORSE, no_arts, 3);
 
     # --- Chinese practices — Stearns (2001) ---
-    var ch_practices = alloc(PRACTICE_SIZE * 3);
+    var ch_practices = &_hadara_seed_ch_practices;
     p = ch_practices;
     store64(p + PRACTICE_NAME_PTR, "Ancestor Veneration");
     store64(p + PRACTICE_NAME_LEN, 19);
@@ -733,7 +785,7 @@ fn hadara_seed_subentities() {
     hadara_set_practices(CID_CHINESE, ch_practices, 3);
 
     # --- Chinese art forms ---
-    var ch_arts = alloc(ART_FORM_SIZE * 3);
+    var ch_arts = &_hadara_seed_ch_arts;
     a = ch_arts;
     store64(a + ART_FORM_NAME_PTR, "Chinese Calligraphy");
     store64(a + ART_FORM_NAME_LEN, 19);
@@ -749,7 +801,7 @@ fn hadara_seed_subentities() {
     hadara_set_art_forms(CID_CHINESE, ch_arts, 3);
 
     # --- Chinese figures ---
-    var ch_figs = alloc(FIGURE_SIZE * 2);
+    var ch_figs = &_hadara_seed_ch_figs;
     f = ch_figs;
     store64(f + FIGURE_NAME_PTR, "Confucius");
     store64(f + FIGURE_NAME_LEN, 9);
@@ -767,7 +819,7 @@ fn hadara_seed_subentities() {
     hadara_set_figures(CID_CHINESE, ch_figs, 2);
 
     # --- Chinese texts ---
-    var ch_texts = alloc(TEXT_SIZE * 2);
+    var ch_texts = &_hadara_seed_ch_texts;
     t = ch_texts;
     store64(t + TEXT_TITLE_PTR, "Tao Te Ching");
     store64(t + TEXT_TITLE_LEN, 12);
@@ -785,7 +837,7 @@ fn hadara_seed_subentities() {
     hadara_set_texts(CID_CHINESE, ch_texts, 2);
 
     # --- Maya practices — Coe (2015) ---
-    var ma_practices = alloc(PRACTICE_SIZE * 2);
+    var ma_practices = &_hadara_seed_ma_practices;
     p = ma_practices;
     store64(p + PRACTICE_NAME_PTR, "Ballgame");
     store64(p + PRACTICE_NAME_LEN, 8);
@@ -801,7 +853,7 @@ fn hadara_seed_subentities() {
     hadara_set_practices(CID_MAYA, ma_practices, 2);
 
     # --- Maya art forms ---
-    var ma_arts = alloc(ART_FORM_SIZE * 3);
+    var ma_arts = &_hadara_seed_ma_arts;
     a = ma_arts;
     store64(a + ART_FORM_NAME_PTR, "Glyph Writing");
     store64(a + ART_FORM_NAME_LEN, 13);
@@ -817,7 +869,7 @@ fn hadara_seed_subentities() {
     hadara_set_art_forms(CID_MAYA, ma_arts, 3);
 
     # --- Aboriginal Australian practices — Flood (2006) ---
-    var ab_practices = alloc(PRACTICE_SIZE * 3);
+    var ab_practices = &_hadara_seed_ab_practices;
     p = ab_practices;
     store64(p + PRACTICE_NAME_PTR, "Corroboree");
     store64(p + PRACTICE_NAME_LEN, 10);
@@ -839,7 +891,7 @@ fn hadara_seed_subentities() {
     hadara_set_practices(CID_ABORIGINAL, ab_practices, 3);
 
     # --- Aboriginal art forms ---
-    var ab_arts = alloc(ART_FORM_SIZE * 3);
+    var ab_arts = &_hadara_seed_ab_arts;
     a = ab_arts;
     store64(a + ART_FORM_NAME_PTR, "Dot Painting");
     store64(a + ART_FORM_NAME_LEN, 12);
@@ -855,7 +907,7 @@ fn hadara_seed_subentities() {
     hadara_set_art_forms(CID_ABORIGINAL, ab_arts, 3);
 
     # --- Scottish practices — Cunliffe (2018) ---
-    var sc_practices = alloc(PRACTICE_SIZE * 2);
+    var sc_practices = &_hadara_seed_sc_practices;
     p = sc_practices;
     store64(p + PRACTICE_NAME_PTR, "Ceilidh");
     store64(p + PRACTICE_NAME_LEN, 7);
@@ -871,7 +923,7 @@ fn hadara_seed_subentities() {
     hadara_set_practices(CID_SCOTTISH, sc_practices, 2);
 
     # --- Scottish art forms ---
-    var sc_arts = alloc(ART_FORM_SIZE * 2);
+    var sc_arts = &_hadara_seed_sc_arts;
     a = sc_arts;
     store64(a + ART_FORM_NAME_PTR, "Pibroch");
     store64(a + ART_FORM_NAME_LEN, 7);
@@ -883,7 +935,7 @@ fn hadara_seed_subentities() {
     hadara_set_art_forms(CID_SCOTTISH, sc_arts, 2);
 
     # --- Roman practices — Boatwright (2012) ---
-    var ro_practices = alloc(PRACTICE_SIZE * 3);
+    var ro_practices = &_hadara_seed_ro_practices;
     p = ro_practices;
     store64(p + PRACTICE_NAME_PTR, "Gladiatorial Games");
     store64(p + PRACTICE_NAME_LEN, 18);
@@ -905,7 +957,7 @@ fn hadara_seed_subentities() {
     hadara_set_practices(CID_ROMAN, ro_practices, 3);
 
     # --- Roman art forms ---
-    var ro_arts = alloc(ART_FORM_SIZE * 3);
+    var ro_arts = &_hadara_seed_ro_arts;
     a = ro_arts;
     store64(a + ART_FORM_NAME_PTR, "Mosaic");
     store64(a + ART_FORM_NAME_LEN, 6);
@@ -921,7 +973,7 @@ fn hadara_seed_subentities() {
     hadara_set_art_forms(CID_ROMAN, ro_arts, 3);
 
     # --- Roman figures ---
-    var ro_figs = alloc(FIGURE_SIZE * 2);
+    var ro_figs = &_hadara_seed_ro_figs;
     f = ro_figs;
     store64(f + FIGURE_NAME_PTR, "Julius Caesar");
     store64(f + FIGURE_NAME_LEN, 13);
@@ -941,6 +993,41 @@ fn hadara_seed_subentities() {
     return 0;
 }
 
+var _hadara_seed_rels2[RELATION_SIZE * 2 / 8];
+var _hadara_seed_rels3[RELATION_SIZE * 3 / 8];
+var _hadara_seed_eg_rels[RELATION_SIZE * 2 / 8];
+var _hadara_seed_gr_rels[RELATION_SIZE * 3 / 8];
+var _hadara_seed_ro_rels[RELATION_SIZE * 2 / 8];
+var _hadara_seed_ve_rel[RELATION_SIZE / 8];
+var _hadara_seed_ch_rels[RELATION_SIZE * 2 / 8];
+var _hadara_seed_wa_figs[FIGURE_SIZE * 2 / 8];
+var _hadara_seed_ar_practices[PRACTICE_SIZE * 3 / 8];
+var _hadara_seed_ar_arts[ART_FORM_SIZE * 3 / 8];
+var _hadara_seed_ar_figs[FIGURE_SIZE * 2 / 8];
+var _hadara_seed_ar_texts[TEXT_SIZE * 2 / 8];
+var _hadara_seed_ko_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_ko_arts[ART_FORM_SIZE * 3 / 8];
+var _hadara_seed_je_practices[PRACTICE_SIZE * 3 / 8];
+var _hadara_seed_je_texts[TEXT_SIZE * 2 / 8];
+var _hadara_seed_ms_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_ms_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_ms_texts[TEXT_SIZE * 2 / 8];
+var _hadara_seed_po_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_po_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_ti_practices[PRACTICE_SIZE * 3 / 8];
+var _hadara_seed_ti_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_ti_texts[TEXT_SIZE / 8];
+var _hadara_seed_mo_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_mo_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_by_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_by_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_ms_figs[FIGURE_SIZE * 2 / 8];
+var _hadara_seed_ko_figs[FIGURE_SIZE / 8];
+var _hadara_seed_ti_figs[FIGURE_SIZE / 8];
+var _hadara_seed_mo_figs[FIGURE_SIZE / 8];
+var _hadara_seed_by_figs[FIGURE_SIZE / 8];
+var _hadara_seed_je_figs[FIGURE_SIZE * 2 / 8];
+
 fn hadara_seed_subentities_1b() {
     var p = 0;
     var a = 0;
@@ -952,7 +1039,7 @@ fn hadara_seed_subentities_1b() {
     # --- Additional relations ---
 
     # Greek influenced Roman — Boardman (1970--2005)
-    var rels2 = alloc(RELATION_SIZE * 2);
+    var rels2 = &_hadara_seed_rels2;
     r = rels2;
     store64(r + RELATION_SOURCE, CID_GREEK);
     store64(r + RELATION_TARGET, CID_ROMAN);
@@ -977,7 +1064,7 @@ fn hadara_seed_subentities_1b() {
 
     # Greek-Egyptian syncretism — Stewart & Shaw (1994): Hermes Trismegistus tradition
     # Mutual blending of Hellenic philosophy + Egyptian mystery tradition (c. 300 BCE - 200 CE)
-    var rels3 = alloc(RELATION_SIZE * 3);
+    var rels3 = &_hadara_seed_rels3;
     r = rels3;
     store64(r + RELATION_SOURCE, CID_GREEK);
     store64(r + RELATION_TARGET, CID_EGYPTIAN);
@@ -1005,7 +1092,7 @@ fn hadara_seed_subentities_1b() {
     # Each record built fresh (no cross-function references).
 
     # Egyptian: influence→Greek + syncretism↔Greek
-    var eg_rels = alloc(RELATION_SIZE * 2);
+    var eg_rels = &_hadara_seed_eg_rels;
     r = eg_rels;
     store64(r + RELATION_SOURCE, CID_EGYPTIAN);
     store64(r + RELATION_TARGET, CID_GREEK);
@@ -1021,7 +1108,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_relations(CID_EGYPTIAN, eg_rels, 2);
 
     # Greek: influence→Roman + syncretism↔Egyptian + absorbed→Roman
-    var gr_rels = alloc(RELATION_SIZE * 3);
+    var gr_rels = &_hadara_seed_gr_rels;
     r = gr_rels;
     store64(r + RELATION_SOURCE, CID_GREEK);
     store64(r + RELATION_TARGET, CID_ROMAN);
@@ -1043,7 +1130,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_relations(CID_GREEK, gr_rels, 3);
 
     # Roman: influence from Greek + absorbed from Greek
-    var ro_rels = alloc(RELATION_SIZE * 2);
+    var ro_rels = &_hadara_seed_ro_rels;
     r = ro_rels;
     store64(r + RELATION_SOURCE, CID_GREEK);
     store64(r + RELATION_TARGET, CID_ROMAN);
@@ -1059,7 +1146,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_relations(CID_ROMAN, ro_rels, 2);
 
     # Vedic: exchange with Chinese
-    var ve_rel = alloc(RELATION_SIZE);
+    var ve_rel = &_hadara_seed_ve_rel;
     r = ve_rel;
     store64(r + RELATION_SOURCE, CID_VEDIC);
     store64(r + RELATION_TARGET, CID_CHINESE);
@@ -1069,7 +1156,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_relations(CID_VEDIC, ve_rel, 1);
 
     # Chinese: influence→Japanese + exchange with Vedic
-    var ch_rels = alloc(RELATION_SIZE * 2);
+    var ch_rels = &_hadara_seed_ch_rels;
     r = ch_rels;
     store64(r + RELATION_SOURCE, CID_CHINESE);
     store64(r + RELATION_TARGET, CID_JAPANESE);
@@ -1085,7 +1172,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_relations(CID_CHINESE, ch_rels, 2);
 
     # --- West African figure — Levtzion & Pouwels (2000), Niane (1965) ---
-    var wa_figs = alloc(FIGURE_SIZE * 2);
+    var wa_figs = &_hadara_seed_wa_figs;
     f = wa_figs;
     store64(f + FIGURE_NAME_PTR, "Sundiata Keita");
     store64(f + FIGURE_NAME_LEN, 14);
@@ -1285,7 +1372,7 @@ fn hadara_seed_subentities_1b() {
     # ================================================================
 
     # --- Arab/Islamic practices — Hourani (1991) ---
-    var ar_practices = alloc(PRACTICE_SIZE * 3);
+    var ar_practices = &_hadara_seed_ar_practices;
     p = ar_practices;
     store64(p + PRACTICE_NAME_PTR, "Salat");
     store64(p + PRACTICE_NAME_LEN, 5);
@@ -1307,7 +1394,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_practices(CID_ARAB, ar_practices, 3);
 
     # --- Arab art forms ---
-    var ar_arts = alloc(ART_FORM_SIZE * 3);
+    var ar_arts = &_hadara_seed_ar_arts;
     a = ar_arts;
     store64(a + ART_FORM_NAME_PTR, "Arabic Calligraphy");
     store64(a + ART_FORM_NAME_LEN, 18);
@@ -1323,7 +1410,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_art_forms(CID_ARAB, ar_arts, 3);
 
     # --- Arab figures ---
-    var ar_figs = alloc(FIGURE_SIZE * 2);
+    var ar_figs = &_hadara_seed_ar_figs;
     f = ar_figs;
     store64(f + FIGURE_NAME_PTR, "Ibn Khaldun");
     store64(f + FIGURE_NAME_LEN, 11);
@@ -1341,7 +1428,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_figures(CID_ARAB, ar_figs, 2);
 
     # --- Arab texts ---
-    var ar_texts = alloc(TEXT_SIZE * 2);
+    var ar_texts = &_hadara_seed_ar_texts;
     t = ar_texts;
     store64(t + TEXT_TITLE_PTR, "Quran");
     store64(t + TEXT_TITLE_LEN, 5);
@@ -1359,7 +1446,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_texts(CID_ARAB, ar_texts, 2);
 
     # --- Korean practices — Eckert et al. (1990) ---
-    var ko_practices = alloc(PRACTICE_SIZE * 2);
+    var ko_practices = &_hadara_seed_ko_practices;
     p = ko_practices;
     store64(p + PRACTICE_NAME_PTR, "Jesa");
     store64(p + PRACTICE_NAME_LEN, 4);
@@ -1375,7 +1462,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_practices(CID_KOREAN, ko_practices, 2);
 
     # --- Korean art forms ---
-    var ko_arts = alloc(ART_FORM_SIZE * 3);
+    var ko_arts = &_hadara_seed_ko_arts;
     a = ko_arts;
     store64(a + ART_FORM_NAME_PTR, "Pansori");
     store64(a + ART_FORM_NAME_LEN, 7);
@@ -1391,7 +1478,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_art_forms(CID_KOREAN, ko_arts, 3);
 
     # --- Jewish practices — Seltzer (1980) ---
-    var je_practices = alloc(PRACTICE_SIZE * 3);
+    var je_practices = &_hadara_seed_je_practices;
     p = je_practices;
     store64(p + PRACTICE_NAME_PTR, "Shabbat");
     store64(p + PRACTICE_NAME_LEN, 7);
@@ -1413,7 +1500,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_practices(CID_JEWISH, je_practices, 3);
 
     # --- Jewish texts ---
-    var je_texts = alloc(TEXT_SIZE * 2);
+    var je_texts = &_hadara_seed_je_texts;
     t = je_texts;
     store64(t + TEXT_TITLE_PTR, "Torah");
     store64(t + TEXT_TITLE_LEN, 5);
@@ -1431,7 +1518,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_texts(CID_JEWISH, je_texts, 2);
 
     # --- Mesopotamian practices — Kramer (1963) ---
-    var ms_practices = alloc(PRACTICE_SIZE * 2);
+    var ms_practices = &_hadara_seed_ms_practices;
     p = ms_practices;
     store64(p + PRACTICE_NAME_PTR, "Akitu Festival");
     store64(p + PRACTICE_NAME_LEN, 14);
@@ -1447,7 +1534,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_practices(CID_MESOPOTAMIAN, ms_practices, 2);
 
     # --- Mesopotamian art forms ---
-    var ms_arts = alloc(ART_FORM_SIZE * 2);
+    var ms_arts = &_hadara_seed_ms_arts;
     a = ms_arts;
     store64(a + ART_FORM_NAME_PTR, "Cuneiform Writing");
     store64(a + ART_FORM_NAME_LEN, 17);
@@ -1459,7 +1546,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_art_forms(CID_MESOPOTAMIAN, ms_arts, 2);
 
     # --- Mesopotamian texts ---
-    var ms_texts = alloc(TEXT_SIZE * 2);
+    var ms_texts = &_hadara_seed_ms_texts;
     t = ms_texts;
     store64(t + TEXT_TITLE_PTR, "Epic of Gilgamesh");
     store64(t + TEXT_TITLE_LEN, 17);
@@ -1477,7 +1564,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_texts(CID_MESOPOTAMIAN, ms_texts, 2);
 
     # --- Polynesian practices — Howe (2006) ---
-    var po_practices = alloc(PRACTICE_SIZE * 2);
+    var po_practices = &_hadara_seed_po_practices;
     p = po_practices;
     store64(p + PRACTICE_NAME_PTR, "Wayfinding");
     store64(p + PRACTICE_NAME_LEN, 10);
@@ -1493,7 +1580,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_practices(CID_POLYNESIAN, po_practices, 2);
 
     # --- Polynesian art forms ---
-    var po_arts = alloc(ART_FORM_SIZE * 2);
+    var po_arts = &_hadara_seed_po_arts;
     a = po_arts;
     store64(a + ART_FORM_NAME_PTR, "Tatau");
     store64(a + ART_FORM_NAME_LEN, 5);
@@ -1505,7 +1592,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_art_forms(CID_POLYNESIAN, po_arts, 2);
 
     # --- Tibetan practices — Samuel (1993) ---
-    var ti_practices = alloc(PRACTICE_SIZE * 3);
+    var ti_practices = &_hadara_seed_ti_practices;
     p = ti_practices;
     store64(p + PRACTICE_NAME_PTR, "Prostration");
     store64(p + PRACTICE_NAME_LEN, 11);
@@ -1527,7 +1614,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_practices(CID_TIBETAN, ti_practices, 3);
 
     # --- Tibetan art forms ---
-    var ti_arts = alloc(ART_FORM_SIZE * 2);
+    var ti_arts = &_hadara_seed_ti_arts;
     a = ti_arts;
     store64(a + ART_FORM_NAME_PTR, "Thangka Painting");
     store64(a + ART_FORM_NAME_LEN, 16);
@@ -1539,7 +1626,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_art_forms(CID_TIBETAN, ti_arts, 2);
 
     # --- Tibetan texts ---
-    var ti_texts = alloc(TEXT_SIZE * 1);
+    var ti_texts = &_hadara_seed_ti_texts;
     t = ti_texts;
     store64(t + TEXT_TITLE_PTR, "Bardo Thodol");
     store64(t + TEXT_TITLE_LEN, 12);
@@ -1550,7 +1637,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_texts(CID_TIBETAN, ti_texts, 1);
 
     # --- Mongol practices — Weatherford (2004) ---
-    var mo_practices = alloc(PRACTICE_SIZE * 2);
+    var mo_practices = &_hadara_seed_mo_practices;
     p = mo_practices;
     store64(p + PRACTICE_NAME_PTR, "Naadam");
     store64(p + PRACTICE_NAME_LEN, 6);
@@ -1566,7 +1653,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_practices(CID_MONGOL, mo_practices, 2);
 
     # --- Mongol art forms ---
-    var mo_arts = alloc(ART_FORM_SIZE * 2);
+    var mo_arts = &_hadara_seed_mo_arts;
     a = mo_arts;
     store64(a + ART_FORM_NAME_PTR, "Khoomei");
     store64(a + ART_FORM_NAME_LEN, 7);
@@ -1578,7 +1665,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_art_forms(CID_MONGOL, mo_arts, 2);
 
     # --- Byzantine practices — Mango (1980) ---
-    var by_practices = alloc(PRACTICE_SIZE * 2);
+    var by_practices = &_hadara_seed_by_practices;
     p = by_practices;
     store64(p + PRACTICE_NAME_PTR, "Divine Liturgy");
     store64(p + PRACTICE_NAME_LEN, 14);
@@ -1594,7 +1681,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_practices(CID_BYZANTINE, by_practices, 2);
 
     # --- Byzantine art forms ---
-    var by_arts = alloc(ART_FORM_SIZE * 2);
+    var by_arts = &_hadara_seed_by_arts;
     a = by_arts;
     store64(a + ART_FORM_NAME_PTR, "Icon Painting");
     store64(a + ART_FORM_NAME_LEN, 13);
@@ -1606,7 +1693,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_art_forms(CID_BYZANTINE, by_arts, 2);
 
     # --- Mesopotamian figures — Kramer (1963) ---
-    var ms_figs = alloc(FIGURE_SIZE * 2);
+    var ms_figs = &_hadara_seed_ms_figs;
     f = ms_figs;
     store64(f + FIGURE_NAME_PTR, "Hammurabi");
     store64(f + FIGURE_NAME_LEN, 9);
@@ -1624,7 +1711,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_figures(CID_MESOPOTAMIAN, ms_figs, 2);
 
     # --- Korean figure — Eckert et al. (1990) ---
-    var ko_figs = alloc(FIGURE_SIZE * 1);
+    var ko_figs = &_hadara_seed_ko_figs;
     f = ko_figs;
     store64(f + FIGURE_NAME_PTR, "Sejong the Great");
     store64(f + FIGURE_NAME_LEN, 16);
@@ -1635,7 +1722,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_figures(CID_KOREAN, ko_figs, 1);
 
     # --- Tibetan figure — Samuel (1993) ---
-    var ti_figs = alloc(FIGURE_SIZE * 1);
+    var ti_figs = &_hadara_seed_ti_figs;
     f = ti_figs;
     store64(f + FIGURE_NAME_PTR, "Padmasambhava");
     store64(f + FIGURE_NAME_LEN, 13);
@@ -1646,7 +1733,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_figures(CID_TIBETAN, ti_figs, 1);
 
     # --- Mongol figure — Weatherford (2004) ---
-    var mo_figs = alloc(FIGURE_SIZE * 1);
+    var mo_figs = &_hadara_seed_mo_figs;
     f = mo_figs;
     store64(f + FIGURE_NAME_PTR, "Genghis Khan");
     store64(f + FIGURE_NAME_LEN, 12);
@@ -1657,7 +1744,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_figures(CID_MONGOL, mo_figs, 1);
 
     # --- Byzantine figure — Mango (1980) ---
-    var by_figs = alloc(FIGURE_SIZE * 1);
+    var by_figs = &_hadara_seed_by_figs;
     f = by_figs;
     store64(f + FIGURE_NAME_PTR, "Justinian I");
     store64(f + FIGURE_NAME_LEN, 11);
@@ -1668,7 +1755,7 @@ fn hadara_seed_subentities_1b() {
     hadara_set_figures(CID_BYZANTINE, by_figs, 1);
 
     # --- Jewish figures — Seltzer (1980) ---
-    var je_figs = alloc(FIGURE_SIZE * 2);
+    var je_figs = &_hadara_seed_je_figs;
     f = je_figs;
     store64(f + FIGURE_NAME_PTR, "Moses");
     store64(f + FIGURE_NAME_LEN, 5);
@@ -1766,6 +1853,57 @@ fn hadara_seed_subentities_1b() {
     return 0;
 }
 
+var _hadara_seed_mr_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_mr_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_si_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_si_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_et_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_et_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_ta_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_ta_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_jv_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_jv_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_arm_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_arm_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_rom_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_rom_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_bq_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_bq_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_hd_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_hd_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_po_subs[1];
+var _hadara_seed_maori_parents[1];
+var _hadara_seed_hp_subs[1];
+var _hadara_seed_ec_parents[1];
+var _hadara_seed_sikh_parents[1];
+var _hadara_seed_hp_subs3[3];
+var _hadara_seed_wc_parents[1];
+var _hadara_seed_so_parents[1];
+var _hadara_seed_jp_subs[1];
+var _hadara_seed_ainu_parents[1];
+var _hadara_seed_az_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_az_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_ic_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_ic_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_yo_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_yo_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_sw_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_sw_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_am_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_am_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_in_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_in_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_km_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_km_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_ot_practices[PRACTICE_SIZE * 2 / 8];
+var _hadara_seed_ot_arts[ART_FORM_SIZE * 2 / 8];
+var _hadara_seed_je_dias[4];
+var _hadara_seed_ch_dias[3];
+var _hadara_seed_wa_dias[3];
+var _hadara_seed_po_dias[3];
+var _hadara_seed_hp_dias[3];
+var _hadara_seed_pe_dias[2];
+
 fn hadara_seed_subentities_2() {
     var p = 0;
     var a = 0;
@@ -1776,7 +1914,7 @@ fn hadara_seed_subentities_2() {
     # --- Sub-entities for cultures 29-38 ---
 
     # Maori practices — Howe (2006)
-    var mr_practices = alloc(PRACTICE_SIZE * 2);
+    var mr_practices = &_hadara_seed_mr_practices;
     p = mr_practices;
     store64(p + PRACTICE_NAME_PTR, "Haka");
     store64(p + PRACTICE_NAME_LEN, 4);
@@ -1791,7 +1929,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 1);
     hadara_set_practices(CID_MAORI, mr_practices, 2);
 
-    var mr_arts = alloc(ART_FORM_SIZE * 2);
+    var mr_arts = &_hadara_seed_mr_arts;
     a = mr_arts;
     store64(a + ART_FORM_NAME_PTR, "Ta Moko");
     store64(a + ART_FORM_NAME_LEN, 7);
@@ -1803,7 +1941,7 @@ fn hadara_seed_subentities_2() {
     hadara_set_art_forms(CID_MAORI, mr_arts, 2);
 
     # Sikh practices — McLeod (1997)
-    var si_practices = alloc(PRACTICE_SIZE * 2);
+    var si_practices = &_hadara_seed_si_practices;
     p = si_practices;
     store64(p + PRACTICE_NAME_PTR, "Langar");
     store64(p + PRACTICE_NAME_LEN, 6);
@@ -1818,7 +1956,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 1);
     hadara_set_practices(CID_SIKH, si_practices, 2);
 
-    var si_arts = alloc(ART_FORM_SIZE * 2);
+    var si_arts = &_hadara_seed_si_arts;
     a = si_arts;
     store64(a + ART_FORM_NAME_PTR, "Gurmat Sangeet");
     store64(a + ART_FORM_NAME_LEN, 14);
@@ -1830,7 +1968,7 @@ fn hadara_seed_subentities_2() {
     hadara_set_art_forms(CID_SIKH, si_arts, 2);
 
     # Ethiopian practices — Henze (2000)
-    var et_practices = alloc(PRACTICE_SIZE * 2);
+    var et_practices = &_hadara_seed_et_practices;
     p = et_practices;
     store64(p + PRACTICE_NAME_PTR, "Coffee Ceremony");
     store64(p + PRACTICE_NAME_LEN, 15);
@@ -1845,7 +1983,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 1);
     hadara_set_practices(CID_ETHIOPIAN, et_practices, 2);
 
-    var et_arts = alloc(ART_FORM_SIZE * 2);
+    var et_arts = &_hadara_seed_et_arts;
     a = et_arts;
     store64(a + ART_FORM_NAME_PTR, "Ge'ez Manuscript");
     store64(a + ART_FORM_NAME_LEN, 16);
@@ -1857,7 +1995,7 @@ fn hadara_seed_subentities_2() {
     hadara_set_art_forms(CID_ETHIOPIAN, et_arts, 2);
 
     # Tamil practices — Zvelebil (1973)
-    var ta_practices = alloc(PRACTICE_SIZE * 2);
+    var ta_practices = &_hadara_seed_ta_practices;
     p = ta_practices;
     store64(p + PRACTICE_NAME_PTR, "Pongal");
     store64(p + PRACTICE_NAME_LEN, 6);
@@ -1872,7 +2010,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 1);
     hadara_set_practices(CID_TAMIL, ta_practices, 2);
 
-    var ta_arts = alloc(ART_FORM_SIZE * 2);
+    var ta_arts = &_hadara_seed_ta_arts;
     a = ta_arts;
     store64(a + ART_FORM_NAME_PTR, "Bharatanatyam Dance");
     store64(a + ART_FORM_NAME_LEN, 19);
@@ -1884,7 +2022,7 @@ fn hadara_seed_subentities_2() {
     hadara_set_art_forms(CID_TAMIL, ta_arts, 2);
 
     # Javanese practices — Ricklefs (2001)
-    var jv_practices = alloc(PRACTICE_SIZE * 2);
+    var jv_practices = &_hadara_seed_jv_practices;
     p = jv_practices;
     store64(p + PRACTICE_NAME_PTR, "Slametan");
     store64(p + PRACTICE_NAME_LEN, 8);
@@ -1899,7 +2037,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 1);
     hadara_set_practices(CID_JAVANESE, jv_practices, 2);
 
-    var jv_arts = alloc(ART_FORM_SIZE * 2);
+    var jv_arts = &_hadara_seed_jv_arts;
     a = jv_arts;
     store64(a + ART_FORM_NAME_PTR, "Gamelan");
     store64(a + ART_FORM_NAME_LEN, 7);
@@ -1911,7 +2049,7 @@ fn hadara_seed_subentities_2() {
     hadara_set_art_forms(CID_JAVANESE, jv_arts, 2);
 
     # Armenian practices — Hovannisian (1997)
-    var arm_practices = alloc(PRACTICE_SIZE * 2);
+    var arm_practices = &_hadara_seed_arm_practices;
     p = arm_practices;
     store64(p + PRACTICE_NAME_PTR, "Vardavar");
     store64(p + PRACTICE_NAME_LEN, 8);
@@ -1926,7 +2064,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 1);
     hadara_set_practices(CID_ARMENIAN, arm_practices, 2);
 
-    var arm_arts = alloc(ART_FORM_SIZE * 2);
+    var arm_arts = &_hadara_seed_arm_arts;
     a = arm_arts;
     store64(a + ART_FORM_NAME_PTR, "Khachkar Carving");
     store64(a + ART_FORM_NAME_LEN, 16);
@@ -1938,7 +2076,7 @@ fn hadara_seed_subentities_2() {
     hadara_set_art_forms(CID_ARMENIAN, arm_arts, 2);
 
     # Romani practices — Hancock (2002)
-    var rom_practices = alloc(PRACTICE_SIZE * 2);
+    var rom_practices = &_hadara_seed_rom_practices;
     p = rom_practices;
     store64(p + PRACTICE_NAME_PTR, "Kris Court");
     store64(p + PRACTICE_NAME_LEN, 10);
@@ -1953,7 +2091,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 1);
     hadara_set_practices(CID_ROMANI, rom_practices, 2);
 
-    var rom_arts = alloc(ART_FORM_SIZE * 2);
+    var rom_arts = &_hadara_seed_rom_arts;
     a = rom_arts;
     store64(a + ART_FORM_NAME_PTR, "Flamenco");
     store64(a + ART_FORM_NAME_LEN, 8);
@@ -1965,7 +2103,7 @@ fn hadara_seed_subentities_2() {
     hadara_set_art_forms(CID_ROMANI, rom_arts, 2);
 
     # Basque practices — Collins (1990)
-    var bq_practices = alloc(PRACTICE_SIZE * 2);
+    var bq_practices = &_hadara_seed_bq_practices;
     p = bq_practices;
     store64(p + PRACTICE_NAME_PTR, "Bertsolaritza");
     store64(p + PRACTICE_NAME_LEN, 13);
@@ -1980,7 +2118,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 0);
     hadara_set_practices(CID_BASQUE, bq_practices, 2);
 
-    var bq_arts = alloc(ART_FORM_SIZE * 2);
+    var bq_arts = &_hadara_seed_bq_arts;
     a = bq_arts;
     store64(a + ART_FORM_NAME_PTR, "Txalaparta");
     store64(a + ART_FORM_NAME_LEN, 10);
@@ -1992,7 +2130,7 @@ fn hadara_seed_subentities_2() {
     hadara_set_art_forms(CID_BASQUE, bq_arts, 2);
 
     # Haudenosaunee practices — Fenton (1998)
-    var hd_practices = alloc(PRACTICE_SIZE * 2);
+    var hd_practices = &_hadara_seed_hd_practices;
     p = hd_practices;
     store64(p + PRACTICE_NAME_PTR, "Longhouse Council");
     store64(p + PRACTICE_NAME_LEN, 17);
@@ -2007,7 +2145,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 1);
     hadara_set_practices(CID_HAUDENOSAUNEE, hd_practices, 2);
 
-    var hd_arts = alloc(ART_FORM_SIZE * 2);
+    var hd_arts = &_hadara_seed_hd_arts;
     a = hd_arts;
     store64(a + ART_FORM_NAME_PTR, "Wampum Belt");
     store64(a + ART_FORM_NAME_LEN, 11);
@@ -2020,24 +2158,24 @@ fn hadara_seed_subentities_2() {
 
     # --- Subculture wiring ---
     # Maori is a subculture of Polynesian
-    var po_subs = alloc(1 * 8);
+    var po_subs = &_hadara_seed_po_subs;
     store64(po_subs, CID_MAORI);
     hadara_set_subcultures(CID_POLYNESIAN, po_subs, 1);
-    var maori_parents = alloc(1 * 8);
+    var maori_parents = &_hadara_seed_maori_parents;
     store64(maori_parents, CID_POLYNESIAN);
     hadara_set_parents(CID_MAORI, maori_parents, 1);
 
     # East Coast Hip-Hop is subculture of Hip-Hop
-    var hp_subs = alloc(1 * 8);
+    var hp_subs = &_hadara_seed_hp_subs;
     store64(hp_subs, CID_EASTCOAST);
     hadara_set_subcultures(CID_HIPHOP, hp_subs, 1);
-    var ec_parents = alloc(1 * 8);
+    var ec_parents = &_hadara_seed_ec_parents;
     store64(ec_parents, CID_HIPHOP);
     hadara_set_parents(CID_EASTCOAST, ec_parents, 1);
 
     # Tamil is related to (but not subculture of) Vedic-Hindu
     # Sikh branched from Vedic-Hindu
-    var sikh_parents = alloc(1 * 8);
+    var sikh_parents = &_hadara_seed_sikh_parents;
     store64(sikh_parents, CID_VEDIC);
     hadara_set_parents(CID_SIKH, sikh_parents, 1);
 
@@ -2127,25 +2265,25 @@ fn hadara_seed_subentities_2() {
     # --- Additional subculture wiring ---
     # West Coast + Southern are subcultures of Hip-Hop
     # Update Hip-Hop subcultures: East Coast + West Coast + Southern
-    var hp_subs3 = alloc(3 * 8);
+    var hp_subs3 = &_hadara_seed_hp_subs3;
     store64(hp_subs3, CID_EASTCOAST);
     store64(hp_subs3 + 8, CID_WESTCOAST);
     store64(hp_subs3 + 16, CID_SOUTHERN);
     hadara_set_subcultures(CID_HIPHOP, hp_subs3, 3);
 
-    var wc_parents = alloc(1 * 8);
+    var wc_parents = &_hadara_seed_wc_parents;
     store64(wc_parents, CID_HIPHOP);
     hadara_set_parents(CID_WESTCOAST, wc_parents, 1);
 
-    var so_parents = alloc(1 * 8);
+    var so_parents = &_hadara_seed_so_parents;
     store64(so_parents, CID_HIPHOP);
     hadara_set_parents(CID_SOUTHERN, so_parents, 1);
 
     # Ainu as subculture of Japanese
-    var jp_subs = alloc(1 * 8);
+    var jp_subs = &_hadara_seed_jp_subs;
     store64(jp_subs, CID_AINU);
     hadara_set_subcultures(CID_JAPANESE, jp_subs, 1);
-    var ainu_parents = alloc(1 * 8);
+    var ainu_parents = &_hadara_seed_ainu_parents;
     store64(ainu_parents, CID_JAPANESE);
     hadara_set_parents(CID_AINU, ainu_parents, 1);
 
@@ -2154,7 +2292,7 @@ fn hadara_seed_subentities_2() {
     # ================================================================
 
     # --- Aztec — Townsend (2009) ---
-    var az_practices = alloc(PRACTICE_SIZE * 2);
+    var az_practices = &_hadara_seed_az_practices;
     p = az_practices;
     store64(p + PRACTICE_NAME_PTR, "Tonalpohualli Calendar");
     store64(p + PRACTICE_NAME_LEN, 22);
@@ -2169,7 +2307,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 1);
     hadara_set_practices(CID_AZTEC, az_practices, 2);
 
-    var az_arts = alloc(ART_FORM_SIZE * 2);
+    var az_arts = &_hadara_seed_az_arts;
     a = az_arts;
     store64(a + ART_FORM_NAME_PTR, "Featherwork");
     store64(a + ART_FORM_NAME_LEN, 11);
@@ -2181,7 +2319,7 @@ fn hadara_seed_subentities_2() {
     hadara_set_art_forms(CID_AZTEC, az_arts, 2);
 
     # --- Inca/Quechua — D'Altroy (2014) ---
-    var ic_practices = alloc(PRACTICE_SIZE * 2);
+    var ic_practices = &_hadara_seed_ic_practices;
     p = ic_practices;
     store64(p + PRACTICE_NAME_PTR, "Inti Raymi");
     store64(p + PRACTICE_NAME_LEN, 10);
@@ -2196,7 +2334,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 0);
     hadara_set_practices(CID_INCA, ic_practices, 2);
 
-    var ic_arts = alloc(ART_FORM_SIZE * 2);
+    var ic_arts = &_hadara_seed_ic_arts;
     a = ic_arts;
     store64(a + ART_FORM_NAME_PTR, "Quipu");
     store64(a + ART_FORM_NAME_LEN, 5);
@@ -2208,7 +2346,7 @@ fn hadara_seed_subentities_2() {
     hadara_set_art_forms(CID_INCA, ic_arts, 2);
 
     # --- Yoruba — Bascom (1969) ---
-    var yo_practices = alloc(PRACTICE_SIZE * 2);
+    var yo_practices = &_hadara_seed_yo_practices;
     p = yo_practices;
     store64(p + PRACTICE_NAME_PTR, "Ifa Divination");
     store64(p + PRACTICE_NAME_LEN, 14);
@@ -2223,7 +2361,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 1);
     hadara_set_practices(CID_YORUBA, yo_practices, 2);
 
-    var yo_arts = alloc(ART_FORM_SIZE * 2);
+    var yo_arts = &_hadara_seed_yo_arts;
     a = yo_arts;
     store64(a + ART_FORM_NAME_PTR, "Bronze Casting");
     store64(a + ART_FORM_NAME_LEN, 14);
@@ -2235,7 +2373,7 @@ fn hadara_seed_subentities_2() {
     hadara_set_art_forms(CID_YORUBA, yo_arts, 2);
 
     # --- Swahili — Nurse & Spear (1985) ---
-    var sw_practices = alloc(PRACTICE_SIZE * 2);
+    var sw_practices = &_hadara_seed_sw_practices;
     p = sw_practices;
     store64(p + PRACTICE_NAME_PTR, "Dhow Trading");
     store64(p + PRACTICE_NAME_LEN, 12);
@@ -2250,7 +2388,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 1);
     hadara_set_practices(CID_SWAHILI, sw_practices, 2);
 
-    var sw_arts = alloc(ART_FORM_SIZE * 2);
+    var sw_arts = &_hadara_seed_sw_arts;
     a = sw_arts;
     store64(a + ART_FORM_NAME_PTR, "Taarab Music");
     store64(a + ART_FORM_NAME_LEN, 12);
@@ -2262,7 +2400,7 @@ fn hadara_seed_subentities_2() {
     hadara_set_art_forms(CID_SWAHILI, sw_arts, 2);
 
     # --- Amazigh — Brett & Fentress (1996) ---
-    var am_practices = alloc(PRACTICE_SIZE * 2);
+    var am_practices = &_hadara_seed_am_practices;
     p = am_practices;
     store64(p + PRACTICE_NAME_PTR, "Ahwash Dance");
     store64(p + PRACTICE_NAME_LEN, 12);
@@ -2277,7 +2415,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 0);
     hadara_set_practices(CID_AMAZIGH, am_practices, 2);
 
-    var am_arts = alloc(ART_FORM_SIZE * 2);
+    var am_arts = &_hadara_seed_am_arts;
     a = am_arts;
     store64(a + ART_FORM_NAME_PTR, "Tifinagh Script");
     store64(a + ART_FORM_NAME_LEN, 15);
@@ -2289,7 +2427,7 @@ fn hadara_seed_subentities_2() {
     hadara_set_art_forms(CID_AMAZIGH, am_arts, 2);
 
     # --- Inuit — Stern (2004) ---
-    var in_practices = alloc(PRACTICE_SIZE * 2);
+    var in_practices = &_hadara_seed_in_practices;
     p = in_practices;
     store64(p + PRACTICE_NAME_PTR, "Drum Dance");
     store64(p + PRACTICE_NAME_LEN, 10);
@@ -2304,7 +2442,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 0);
     hadara_set_practices(CID_INUIT, in_practices, 2);
 
-    var in_arts = alloc(ART_FORM_SIZE * 2);
+    var in_arts = &_hadara_seed_in_arts;
     a = in_arts;
     store64(a + ART_FORM_NAME_PTR, "Soapstone Carving");
     store64(a + ART_FORM_NAME_LEN, 17);
@@ -2316,7 +2454,7 @@ fn hadara_seed_subentities_2() {
     hadara_set_art_forms(CID_INUIT, in_arts, 2);
 
     # --- Khmer — Higham (2001) ---
-    var km_practices = alloc(PRACTICE_SIZE * 2);
+    var km_practices = &_hadara_seed_km_practices;
     p = km_practices;
     store64(p + PRACTICE_NAME_PTR, "Water Festival");
     store64(p + PRACTICE_NAME_LEN, 14);
@@ -2331,7 +2469,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 1);
     hadara_set_practices(CID_KHMER, km_practices, 2);
 
-    var km_arts = alloc(ART_FORM_SIZE * 2);
+    var km_arts = &_hadara_seed_km_arts;
     a = km_arts;
     store64(a + ART_FORM_NAME_PTR, "Apsara Dance");
     store64(a + ART_FORM_NAME_LEN, 12);
@@ -2343,7 +2481,7 @@ fn hadara_seed_subentities_2() {
     hadara_set_art_forms(CID_KHMER, km_arts, 2);
 
     # --- Ottoman/Turkish — Finkel (2007) ---
-    var ot_practices = alloc(PRACTICE_SIZE * 2);
+    var ot_practices = &_hadara_seed_ot_practices;
     p = ot_practices;
     store64(p + PRACTICE_NAME_PTR, "Hammam Bathing");
     store64(p + PRACTICE_NAME_LEN, 14);
@@ -2358,7 +2496,7 @@ fn hadara_seed_subentities_2() {
     store64(p + PRACTICE_SACRED, 1);
     hadara_set_practices(CID_OTTOMAN, ot_practices, 2);
 
-    var ot_arts = alloc(ART_FORM_SIZE * 2);
+    var ot_arts = &_hadara_seed_ot_arts;
     a = ot_arts;
     store64(a + ART_FORM_NAME_PTR, "Iznik Ceramics");
     store64(a + ART_FORM_NAME_LEN, 14);
@@ -2397,7 +2535,7 @@ fn hadara_seed_subentities_2() {
     # Stored as arrays of string pointers (regions of dispersal)
 
     # Jewish diaspora — Seltzer (1980): one of history's most significant dispersals
-    var je_dias = alloc(4 * 8);
+    var je_dias = &_hadara_seed_je_dias;
     store64(je_dias, "Europe");
     store64(je_dias + 8, "North Africa");
     store64(je_dias + 16, "Americas");
@@ -2405,41 +2543,92 @@ fn hadara_seed_subentities_2() {
     hadara_set_diaspora(CID_JEWISH, je_dias, 4);
 
     # Chinese diaspora — Stearns (2001): Southeast Asia, Americas, worldwide
-    var ch_dias = alloc(3 * 8);
+    var ch_dias = &_hadara_seed_ch_dias;
     store64(ch_dias, "Southeast Asia");
     store64(ch_dias + 8, "Americas");
     store64(ch_dias + 16, "Oceania");
     hadara_set_diaspora(CID_CHINESE, ch_dias, 3);
 
     # West African diaspora — Iliffe (2007): transatlantic slave trade dispersal
-    var wa_dias = alloc(3 * 8);
+    var wa_dias = &_hadara_seed_wa_dias;
     store64(wa_dias, "Caribbean");
     store64(wa_dias + 8, "Americas");
     store64(wa_dias + 16, "Europe");
     hadara_set_diaspora(CID_WESTAFRICAN, wa_dias, 3);
 
     # Polynesian diaspora — Howe (2006): Pacific expansion
-    var po_dias = alloc(3 * 8);
+    var po_dias = &_hadara_seed_po_dias;
     store64(po_dias, "Hawaii");
     store64(po_dias + 8, "Aotearoa");
     store64(po_dias + 16, "Rapa Nui");
     hadara_set_diaspora(CID_POLYNESIAN, po_dias, 3);
 
     # Hip-Hop diaspora — Chang (2005): global spread from NYC
-    var hp_dias = alloc(3 * 8);
+    var hp_dias = &_hadara_seed_hp_dias;
     store64(hp_dias, "Europe");
     store64(hp_dias + 8, "East Asia");
     store64(hp_dias + 16, "Africa");
     hadara_set_diaspora(CID_HIPHOP, hp_dias, 3);
 
     # Persian diaspora — Brosius (2006): post-revolution dispersal
-    var pe_dias = alloc(2 * 8);
+    var pe_dias = &_hadara_seed_pe_dias;
     store64(pe_dias, "Americas");
     store64(pe_dias + 8, "Europe");
     hadara_set_diaspora(CID_PERSIAN, pe_dias, 2);
 
     return 0;
 }
+
+var _hadara_seed_eg_vals[3];
+var _hadara_seed_pe_vals[3];
+var _hadara_seed_ve_vals[3];
+var _hadara_seed_gr_vals[3];
+var _hadara_seed_jp_vals[3];
+var _hadara_seed_wa_vals[3];
+var _hadara_seed_no_vals[3];
+var _hadara_seed_hp_vals[3];
+var _hadara_seed_ro_vals[3];
+var _hadara_seed_ch_vals[3];
+var _hadara_seed_ab_vals[3];
+var _hadara_seed_ma_vals[3];
+var _hadara_seed_sc_vals[3];
+var _hadara_seed_ar_vals[3];
+var _hadara_seed_je_vals[3];
+var _hadara_seed_ko_vals[3];
+var _hadara_seed_ti_vals[3];
+var _hadara_seed_mo_vals[3];
+var _hadara_seed_by_vals[3];
+var _hadara_seed_ms_vals[3];
+var _hadara_seed_po_vals[3];
+var _hadara_seed_ma2_vals[3];
+var _hadara_seed_si_vals[3];
+var _hadara_seed_et_vals[3];
+var _hadara_seed_ta_vals[3];
+var _hadara_seed_jv_vals[3];
+var _hadara_seed_arm_vals[3];
+var _hadara_seed_rom_vals[3];
+var _hadara_seed_bq_vals[3];
+var _hadara_seed_hd_vals[3];
+var _hadara_seed_ec_vals[3];
+var _hadara_seed_so2_vals[3];
+var _hadara_seed_tu_vals[3];
+var _hadara_seed_zu_vals[3];
+var _hadara_seed_ge_vals[3];
+var _hadara_seed_ba_vals[3];
+var _hadara_seed_ig_vals[3];
+var _hadara_seed_la_vals[3];
+var _hadara_seed_ai_vals[3];
+var _hadara_seed_wc_vals[3];
+var _hadara_seed_sth_vals[3];
+var _hadara_seed_ca_vals[3];
+var _hadara_seed_az_vals[3];
+var _hadara_seed_ic_vals[3];
+var _hadara_seed_ot_vals[3];
+var _hadara_seed_km_vals[3];
+var _hadara_seed_sw_vals[3];
+var _hadara_seed_yo_vals[3];
+var _hadara_seed_amz_vals[3];
+var _hadara_seed_in_vals[3];
 
 fn hadara_seed_values() {
     # ================================================================
@@ -2448,350 +2637,350 @@ fn hadara_seed_values() {
     # ================================================================
 
     # Egyptian: Ma'at (cosmic order), afterlife, divine kingship
-    var eg_vals = alloc(3 * 8);
+    var eg_vals = &_hadara_seed_eg_vals;
     store64(eg_vals, "Ma'at");
     store64(eg_vals + 8, "Afterlife preparation");
     store64(eg_vals + 16, "Divine kingship");
     hadara_set_values(CID_EGYPTIAN, eg_vals, 3);
 
     # Persian: Asha (truth/righteousness), hospitality, dualism
-    var pe_vals = alloc(3 * 8);
+    var pe_vals = &_hadara_seed_pe_vals;
     store64(pe_vals, "Asha");
     store64(pe_vals + 8, "Hospitality");
     store64(pe_vals + 16, "Cosmic dualism");
     hadara_set_values(CID_PERSIAN, pe_vals, 3);
 
     # Vedic: Dharma, ahimsa, cyclical time
-    var ve_vals = alloc(3 * 8);
+    var ve_vals = &_hadara_seed_ve_vals;
     store64(ve_vals, "Dharma");
     store64(ve_vals + 8, "Ahimsa");
     store64(ve_vals + 16, "Cyclical time");
     hadara_set_values(CID_VEDIC, ve_vals, 3);
 
     # Greek: Arete (excellence), logos, democratic participation
-    var gr_vals = alloc(3 * 8);
+    var gr_vals = &_hadara_seed_gr_vals;
     store64(gr_vals, "Arete");
     store64(gr_vals + 8, "Logos");
     store64(gr_vals + 16, "Democratic participation");
     hadara_set_values(CID_GREEK, gr_vals, 3);
 
     # Japanese: Wa (harmony), on (obligation), mono no aware
-    var jp_vals = alloc(3 * 8);
+    var jp_vals = &_hadara_seed_jp_vals;
     store64(jp_vals, "Wa");
     store64(jp_vals + 8, "On");
     store64(jp_vals + 16, "Mono no aware");
     hadara_set_values(CID_JAPANESE, jp_vals, 3);
 
     # West African: Ubuntu, communalism, ancestral continuity
-    var wa_vals = alloc(3 * 8);
+    var wa_vals = &_hadara_seed_wa_vals;
     store64(wa_vals, "Ubuntu");
     store64(wa_vals + 8, "Communalism");
     store64(wa_vals + 16, "Ancestral continuity");
     hadara_set_values(CID_WESTAFRICAN, wa_vals, 3);
 
     # Norse: Honor, fate (wyrd), heroic death
-    var no_vals = alloc(3 * 8);
+    var no_vals = &_hadara_seed_no_vals;
     store64(no_vals, "Honor");
     store64(no_vals + 8, "Wyrd");
     store64(no_vals + 16, "Heroic death");
     hadara_set_values(CID_NORSE, no_vals, 3);
 
     # Hip-Hop: Authenticity, self-expression, community uplift
-    var hp_vals = alloc(3 * 8);
+    var hp_vals = &_hadara_seed_hp_vals;
     store64(hp_vals, "Authenticity");
     store64(hp_vals + 8, "Self-expression");
     store64(hp_vals + 16, "Community uplift");
     hadara_set_values(CID_HIPHOP, hp_vals, 3);
 
     # Roman: Virtus, pietas, civic duty
-    var ro_vals = alloc(3 * 8);
+    var ro_vals = &_hadara_seed_ro_vals;
     store64(ro_vals, "Virtus");
     store64(ro_vals + 8, "Pietas");
     store64(ro_vals + 16, "Civic duty");
     hadara_set_values(CID_ROMAN, ro_vals, 3);
 
     # Chinese: Ren (benevolence), li (ritual propriety), filial piety
-    var ch_vals = alloc(3 * 8);
+    var ch_vals = &_hadara_seed_ch_vals;
     store64(ch_vals, "Ren");
     store64(ch_vals + 8, "Li");
     store64(ch_vals + 16, "Filial piety");
     hadara_set_values(CID_CHINESE, ch_vals, 3);
 
     # Aboriginal: Dreamtime, country (land-spirit bond), kinship
-    var ab_vals = alloc(3 * 8);
+    var ab_vals = &_hadara_seed_ab_vals;
     store64(ab_vals, "Dreamtime");
     store64(ab_vals + 8, "Country");
     store64(ab_vals + 16, "Kinship law");
     hadara_set_values(CID_ABORIGINAL, ab_vals, 3);
 
     # Maya: K'uhul (sacredness), cyclical calendar, reciprocity with gods
-    var ma_vals = alloc(3 * 8);
+    var ma_vals = &_hadara_seed_ma_vals;
     store64(ma_vals, "K'uhul");
     store64(ma_vals + 8, "Cyclical calendar");
     store64(ma_vals + 16, "Divine reciprocity");
     hadara_set_values(CID_MAYA, ma_vals, 3);
 
     # Scottish: Clan loyalty, independence, oral tradition
-    var sc_vals = alloc(3 * 8);
+    var sc_vals = &_hadara_seed_sc_vals;
     store64(sc_vals, "Clan loyalty");
     store64(sc_vals + 8, "Independence");
     store64(sc_vals + 16, "Oral tradition");
     hadara_set_values(CID_SCOTTISH, sc_vals, 3);
 
     # Arab: Ummah (community), hospitality, divine submission
-    var ar_vals = alloc(3 * 8);
+    var ar_vals = &_hadara_seed_ar_vals;
     store64(ar_vals, "Ummah");
     store64(ar_vals + 8, "Hospitality");
     store64(ar_vals + 16, "Tawhid");
     hadara_set_values(CID_ARAB, ar_vals, 3);
 
     # Jewish: Tikkun olam, covenant, learning/study
-    var je_vals = alloc(3 * 8);
+    var je_vals = &_hadara_seed_je_vals;
     store64(je_vals, "Tikkun olam");
     store64(je_vals + 8, "Covenant");
     store64(je_vals + 16, "Torah study");
     hadara_set_values(CID_JEWISH, je_vals, 3);
 
     # Korean: Jeong (deep affection), han (collective grief), filial piety
-    var ko_vals = alloc(3 * 8);
+    var ko_vals = &_hadara_seed_ko_vals;
     store64(ko_vals, "Jeong");
     store64(ko_vals + 8, "Han");
     store64(ko_vals + 16, "Filial piety");
     hadara_set_values(CID_KOREAN, ko_vals, 3);
 
     # Tibetan: Compassion, impermanence, liberation
-    var ti_vals = alloc(3 * 8);
+    var ti_vals = &_hadara_seed_ti_vals;
     store64(ti_vals, "Compassion");
     store64(ti_vals + 8, "Impermanence");
     store64(ti_vals + 16, "Liberation");
     hadara_set_values(CID_TIBETAN, ti_vals, 3);
 
     # Mongol: Eternal Blue Sky, freedom, strength
-    var mo_vals = alloc(3 * 8);
+    var mo_vals = &_hadara_seed_mo_vals;
     store64(mo_vals, "Eternal Blue Sky");
     store64(mo_vals + 8, "Freedom");
     store64(mo_vals + 16, "Strength");
     hadara_set_values(CID_MONGOL, mo_vals, 3);
 
     # Byzantine: Orthodoxy, imperial continuity, divine mandate
-    var by_vals = alloc(3 * 8);
+    var by_vals = &_hadara_seed_by_vals;
     store64(by_vals, "Orthodoxy");
     store64(by_vals + 8, "Imperial continuity");
     store64(by_vals + 16, "Theosis");
     hadara_set_values(CID_BYZANTINE, by_vals, 3);
 
     # Mesopotamian: Divine order, civilization, written law
-    var ms_vals = alloc(3 * 8);
+    var ms_vals = &_hadara_seed_ms_vals;
     store64(ms_vals, "Divine order");
     store64(ms_vals + 8, "Civilization");
     store64(ms_vals + 16, "Written law");
     hadara_set_values(CID_MESOPOTAMIAN, ms_vals, 3);
 
     # Polynesian: Mana, tapu, navigation mastery
-    var po_vals = alloc(3 * 8);
+    var po_vals = &_hadara_seed_po_vals;
     store64(po_vals, "Mana");
     store64(po_vals + 8, "Tapu");
     store64(po_vals + 16, "Navigation mastery");
     hadara_set_values(CID_POLYNESIAN, po_vals, 3);
 
     # Maori: manaakitanga, kaitiakitanga, whakapapa
-    var ma2_vals = alloc(3 * 8);
+    var ma2_vals = &_hadara_seed_ma2_vals;
     store64(ma2_vals, "Manaakitanga");
     store64(ma2_vals + 8, "Kaitiakitanga");
     store64(ma2_vals + 16, "Whakapapa");
     hadara_set_values(CID_MAORI, ma2_vals, 3);
 
     # Sikh: seva, equality, martial valor
-    var si_vals = alloc(3 * 8);
+    var si_vals = &_hadara_seed_si_vals;
     store64(si_vals, "Seva");
     store64(si_vals + 8, "Equality");
     store64(si_vals + 16, "Martial valor");
     hadara_set_values(CID_SIKH, si_vals, 3);
 
     # Ethiopian: faith, sovereignty, coffee ritual
-    var et_vals = alloc(3 * 8);
+    var et_vals = &_hadara_seed_et_vals;
     store64(et_vals, "Faith");
     store64(et_vals + 8, "Sovereignty");
     store64(et_vals + 16, "Hospitality");
     hadara_set_values(CID_ETHIOPIAN, et_vals, 3);
 
     # Tamil: sangam, devotion, language pride
-    var ta_vals = alloc(3 * 8);
+    var ta_vals = &_hadara_seed_ta_vals;
     store64(ta_vals, "Sangam");
     store64(ta_vals + 8, "Bhakti");
     store64(ta_vals + 16, "Language pride");
     hadara_set_values(CID_TAMIL, ta_vals, 3);
 
     # Javanese: halus (refinement), harmony, mysticism
-    var jv_vals = alloc(3 * 8);
+    var jv_vals = &_hadara_seed_jv_vals;
     store64(jv_vals, "Halus");
     store64(jv_vals + 8, "Rukun");
     store64(jv_vals + 16, "Kebatinan");
     hadara_set_values(CID_JAVANESE, jv_vals, 3);
 
     # Armenian: survival, faith, education
-    var arm_vals = alloc(3 * 8);
+    var arm_vals = &_hadara_seed_arm_vals;
     store64(arm_vals, "Survival");
     store64(arm_vals + 8, "Apostolic faith");
     store64(arm_vals + 16, "Education");
     hadara_set_values(CID_ARMENIAN, arm_vals, 3);
 
     # Romani: freedom, family, oral tradition
-    var rom_vals = alloc(3 * 8);
+    var rom_vals = &_hadara_seed_rom_vals;
     store64(rom_vals, "Freedom");
     store64(rom_vals + 8, "Family");
     store64(rom_vals + 16, "Romanipen");
     hadara_set_values(CID_ROMANI, rom_vals, 3);
 
     # Basque: independence, communal labor, oral tradition
-    var bq_vals = alloc(3 * 8);
+    var bq_vals = &_hadara_seed_bq_vals;
     store64(bq_vals, "Auzolan");
     store64(bq_vals + 8, "Independence");
     store64(bq_vals + 16, "Bertsolaritza");
     hadara_set_values(CID_BASQUE, bq_vals, 3);
 
     # Haudenosaunee: Great Law, consensus, seventh generation
-    var hd_vals = alloc(3 * 8);
+    var hd_vals = &_hadara_seed_hd_vals;
     store64(hd_vals, "Great Law");
     store64(hd_vals + 8, "Consensus");
     store64(hd_vals + 16, "Seventh generation");
     hadara_set_values(CID_HAUDENOSAUNEE, hd_vals, 3);
 
     # East Coast Hip-Hop: lyricism, battle, street knowledge
-    var ec_vals = alloc(3 * 8);
+    var ec_vals = &_hadara_seed_ec_vals;
     store64(ec_vals, "Lyricism");
     store64(ec_vals + 8, "Battle");
     store64(ec_vals + 16, "Street knowledge");
     hadara_set_values(CID_EASTCOAST, ec_vals, 3);
 
     # Somali: xeer (customary law), clan honor, poetry
-    var so2_vals = alloc(3 * 8);
+    var so2_vals = &_hadara_seed_so2_vals;
     store64(so2_vals, "Xeer");
     store64(so2_vals + 8, "Clan honor");
     store64(so2_vals + 16, "Poetry");
     hadara_set_values(CID_SOMALI, so2_vals, 3);
 
     # Tuareg: freedom, hospitality, desert mastery
-    var tu_vals = alloc(3 * 8);
+    var tu_vals = &_hadara_seed_tu_vals;
     store64(tu_vals, "Aman");
     store64(tu_vals + 8, "Hospitality");
     store64(tu_vals + 16, "Desert mastery");
     hadara_set_values(CID_TUAREG, tu_vals, 3);
 
     # Zulu: ubuntu, warrior courage, respect for elders
-    var zu_vals = alloc(3 * 8);
+    var zu_vals = &_hadara_seed_zu_vals;
     store64(zu_vals, "Ubuntu");
     store64(zu_vals + 8, "Isibindi");
     store64(zu_vals + 16, "Hlonipha");
     hadara_set_values(CID_ZULU, zu_vals, 3);
 
     # Georgian: hospitality, wine culture, faith
-    var ge_vals = alloc(3 * 8);
+    var ge_vals = &_hadara_seed_ge_vals;
     store64(ge_vals, "Stumar-maspin");
     store64(ge_vals + 8, "Wine culture");
     store64(ge_vals + 16, "Orthodox faith");
     hadara_set_values(CID_GEORGIAN, ge_vals, 3);
 
     # Balinese: tri hita karana (three harmonies), ceremony, artistic devotion
-    var ba_vals = alloc(3 * 8);
+    var ba_vals = &_hadara_seed_ba_vals;
     store64(ba_vals, "Tri Hita Karana");
     store64(ba_vals + 8, "Ceremony");
     store64(ba_vals + 16, "Artistic devotion");
     hadara_set_values(CID_BALINESE, ba_vals, 3);
 
     # Igbo: personal achievement, community, oratory
-    var ig_vals = alloc(3 * 8);
+    var ig_vals = &_hadara_seed_ig_vals;
     store64(ig_vals, "Ogu na Ofo");
     store64(ig_vals + 8, "Personal achievement");
     store64(ig_vals + 16, "Community");
     hadara_set_values(CID_IGBO, ig_vals, 3);
 
     # Lakota: mitakuye oyasin, sacred hoop, generosity
-    var la_vals = alloc(3 * 8);
+    var la_vals = &_hadara_seed_la_vals;
     store64(la_vals, "Mitakuye Oyasin");
     store64(la_vals + 8, "Sacred Hoop");
     store64(la_vals + 16, "Generosity");
     hadara_set_values(CID_LAKOTA, la_vals, 3);
 
     # Ainu: kamuy (spirit reverence), reciprocity, nature
-    var ai_vals = alloc(3 * 8);
+    var ai_vals = &_hadara_seed_ai_vals;
     store64(ai_vals, "Kamuy");
     store64(ai_vals + 8, "Reciprocity");
     store64(ai_vals + 16, "Nature");
     hadara_set_values(CID_AINU, ai_vals, 3);
 
     # West Coast Hip-Hop: G-funk, laid-back, storytelling
-    var wc_vals = alloc(3 * 8);
+    var wc_vals = &_hadara_seed_wc_vals;
     store64(wc_vals, "G-funk");
     store64(wc_vals + 8, "Storytelling");
     store64(wc_vals + 16, "West side pride");
     hadara_set_values(CID_WESTCOAST, wc_vals, 3);
 
     # Southern Hip-Hop: bounce, trunk music, hospitality
-    var sth_vals = alloc(3 * 8);
+    var sth_vals = &_hadara_seed_sth_vals;
     store64(sth_vals, "Bounce");
     store64(sth_vals + 8, "Trunk music");
     store64(sth_vals + 16, "Southern hospitality");
     hadara_set_values(CID_SOUTHERN, sth_vals, 3);
 
     # Catalan: seny (common sense), independence, Mediterranean
-    var ca_vals = alloc(3 * 8);
+    var ca_vals = &_hadara_seed_ca_vals;
     store64(ca_vals, "Seny");
     store64(ca_vals + 8, "Rauxa");
     store64(ca_vals + 16, "Independence");
     hadara_set_values(CID_CATALAN, ca_vals, 3);
 
     # Aztec: cosmic debt, warrior honor, cyclical destruction/renewal
-    var az_vals = alloc(3 * 8);
+    var az_vals = &_hadara_seed_az_vals;
     store64(az_vals, "Cosmic debt");
     store64(az_vals + 8, "Warrior honor");
     store64(az_vals + 16, "Cyclical renewal");
     hadara_set_values(CID_AZTEC, az_vals, 3);
 
     # Inca: reciprocity, sun worship, collective labor
-    var ic_vals = alloc(3 * 8);
+    var ic_vals = &_hadara_seed_ic_vals;
     store64(ic_vals, "Ayni");
     store64(ic_vals + 8, "Inti worship");
     store64(ic_vals + 16, "Collective labor");
     hadara_set_values(CID_INCA, ic_vals, 3);
 
     # Ottoman: state order, hospitality, cosmopolitanism
-    var ot_vals = alloc(3 * 8);
+    var ot_vals = &_hadara_seed_ot_vals;
     store64(ot_vals, "Nizam");
     store64(ot_vals + 8, "Hospitality");
     store64(ot_vals + 16, "Cosmopolitanism");
     hadara_set_values(CID_OTTOMAN, ot_vals, 3);
 
     # Khmer: merit-making, divine kingship, harmony
-    var km_vals = alloc(3 * 8);
+    var km_vals = &_hadara_seed_km_vals;
     store64(km_vals, "Merit-making");
     store64(km_vals + 8, "Devaraja");
     store64(km_vals + 16, "Harmony");
     hadara_set_values(CID_KHMER, km_vals, 3);
 
     # Swahili: trade, ustaarabu (civilized refinement), synthesis
-    var sw_vals = alloc(3 * 8);
+    var sw_vals = &_hadara_seed_sw_vals;
     store64(sw_vals, "Trade");
     store64(sw_vals + 8, "Ustaarabu");
     store64(sw_vals + 16, "Cultural synthesis");
     hadara_set_values(CID_SWAHILI, sw_vals, 3);
 
     # Yoruba: Ase (life force), ancestral duty, community balance
-    var yo_vals = alloc(3 * 8);
+    var yo_vals = &_hadara_seed_yo_vals;
     store64(yo_vals, "Ase");
     store64(yo_vals + 8, "Ancestral duty");
     store64(yo_vals + 16, "Iwa pele");
     hadara_set_values(CID_YORUBA, yo_vals, 3);
 
     # Amazigh: freedom, land, oral memory
-    var amz_vals = alloc(3 * 8);
+    var amz_vals = &_hadara_seed_amz_vals;
     store64(amz_vals, "Tilelli");
     store64(amz_vals + 8, "Tamazirt");
     store64(amz_vals + 16, "Oral memory");
     hadara_set_values(CID_AMAZIGH, amz_vals, 3);
 
     # Inuit: sharing, respect for animals, resilience
-    var in_vals = alloc(3 * 8);
+    var in_vals = &_hadara_seed_in_vals;
     store64(in_vals, "Sharing");
     store64(in_vals + 8, "Animal respect");
     store64(in_vals + 16, "Resilience");
@@ -2800,13 +2989,17 @@ fn hadara_seed_values() {
     return 0;
 }
 
+var _hadara_seed_rels4[RELATION_SIZE * 6 / 8];
+var _hadara_seed_pe_rels2[RELATION_SIZE * 2 / 8];
+var _hadara_seed_ve_rels2[RELATION_SIZE * 2 / 8];
+
 fn hadara_seed_relations() {
     var r = 0;
     # ================================================================
     # Phase 4c: Additional relations
     # ================================================================
 
-    var rels4 = alloc(RELATION_SIZE * 6);
+    var rels4 = &_hadara_seed_rels4;
 
     # Arab↔Persian exchange — Hourani (1991): post-conquest cultural synthesis
     r = rels4;
@@ -2866,7 +3059,7 @@ fn hadara_seed_relations() {
     hadara_set_relations(CID_JEWISH, rels4 + RELATION_SIZE * 5, 1);
 
     # Update Persian: original exchange + Arab exchange (built fresh)
-    var pe_rels2 = alloc(RELATION_SIZE * 2);
+    var pe_rels2 = &_hadara_seed_pe_rels2;
     r = pe_rels2;
     store64(r + RELATION_SOURCE, CID_PERSIAN);
     store64(r + RELATION_TARGET, CID_EGYPTIAN);
@@ -2882,7 +3075,7 @@ fn hadara_seed_relations() {
     hadara_set_relations(CID_PERSIAN, pe_rels2, 2);
 
     # Update Vedic: exchange with Chinese + influence on Tibetan (built fresh)
-    var ve_rels2 = alloc(RELATION_SIZE * 2);
+    var ve_rels2 = &_hadara_seed_ve_rels2;
     r = ve_rels2;
     store64(r + RELATION_SOURCE, CID_VEDIC);
     store64(r + RELATION_TARGET, CID_CHINESE);
@@ -2956,7 +3149,7 @@ fn hadara_seed() {
 }
 
 # Relation description lookup — returns a description string for known relation pairs.
-# This avoids modifying the already-allocated relation records.
+# The relation records themselves carry no description.
 fn hadara_relation_desc(source_id, target_id, rel_type) {
     # Persian↔Egyptian exchange
     if (source_id == 1) {

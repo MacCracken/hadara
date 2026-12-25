@@ -324,15 +324,26 @@ fn hadara_related_by_type(culture_id, rel_type, out_buf, max) {
     return count;
 }
 
+# Mark `id` in `visited`, a byte for each registry slot. Returns 1 the first time
+# and 0 after that. An id that no registry slot has gets 0 as well: ids come from
+# the caller and from the caller's relation records, and one that is out of range
+# would be used as an address.
+fn _hadara_visit(visited, id) {
+    if (id < 0) { return 0; }
+    if (id >= REGISTRY_MAX) { return 0; }
+    if (load8(visited + id) != 0) { return 0; }
+    store8(visited + id, 1);
+    return 1;
+}
+
 # Influence chain: BFS from a starting culture following REL_INFLUENCED edges
-# outward. Discovers all cultures reachable via influence chains.
-# Writes CultureIds in discovery order to out_buf, returns count.
-# Max depth prevents infinite loops (capped at 8 hops).
+# outward. Writes CultureIds in discovery order to out_buf, returns count.
+# Follows the direct targets of the start and those of the first 8 cultures found,
+# no further.
 fn hadara_influence_chain(start_id, out_buf, max) {
-    # BFS queue — reuse out_buf as both queue and result
     var visited = alloc(REGISTRY_MAX);
     memset(visited, 0, REGISTRY_MAX);
-    store8(visited + start_id, 1);
+    _hadara_visit(visited, start_id);  # an unknown id influenced nothing: the search below ends at once
 
     var head = 0;
     var tail = 0;
@@ -342,16 +353,16 @@ fn hadara_influence_chain(start_id, out_buf, max) {
     var tmp = alloc(32 * 8);
     var direct = hadara_influenced_by(start_id, tmp, 32);
     for (var d = 0; d < direct; d = d + 1) {
+        if (tail >= max) { break; }
         var tid = load64(tmp + d * 8);
-        if (load8(visited + tid) == 0) {
-            store8(visited + tid, 1);
+        if (_hadara_visit(visited, tid) == 1) {
             store64(queue + tail * 8, tid);
+            store64(out_buf + tail * 8, tid);
             tail = tail + 1;
-            store64(out_buf + (tail - 1) * 8, tid);
         }
     }
 
-    # BFS loop (max depth 8)
+    # BFS loop: the first 8 cultures found
     var depth = 0;
     while (head < tail) {
         if (depth >= 8) { break; }
@@ -362,8 +373,7 @@ fn hadara_influence_chain(start_id, out_buf, max) {
         for (var n = 0; n < next; n = n + 1) {
             if (tail >= max) { break; }
             var nid = load64(tmp + n * 8);
-            if (load8(visited + nid) == 0) {
-                store8(visited + nid, 1);
+            if (_hadara_visit(visited, nid) == 1) {
                 store64(queue + tail * 8, nid);
                 store64(out_buf + tail * 8, nid);
                 tail = tail + 1;
@@ -374,12 +384,13 @@ fn hadara_influence_chain(start_id, out_buf, max) {
     return tail;
 }
 
-# Lineage: find all ancestors (cultures that influenced this one,
-# recursively back). BFS following REL_INFLUENCED edges backward.
+# Lineage: find the ancestors (cultures that influenced this one, recursively
+# back). BFS following REL_INFLUENCED edges backward, as far as
+# hadara_influence_chain goes forward.
 fn hadara_lineage(culture_id, out_buf, max) {
     var visited = alloc(REGISTRY_MAX);
     memset(visited, 0, REGISTRY_MAX);
-    store8(visited + culture_id, 1);
+    if (_hadara_visit(visited, culture_id) == 0) { return 0; }
 
     var head = 0;
     var tail = 0;
@@ -389,16 +400,16 @@ fn hadara_lineage(culture_id, out_buf, max) {
     # Seed: find direct influencers
     var direct = hadara_influences_on(culture_id, tmp, 32);
     for (var d = 0; d < direct; d = d + 1) {
+        if (tail >= max) { break; }
         var sid = load64(tmp + d * 8);
-        if (load8(visited + sid) == 0) {
-            store8(visited + sid, 1);
+        if (_hadara_visit(visited, sid) == 1) {
             store64(queue + tail * 8, sid);
             store64(out_buf + tail * 8, sid);
             tail = tail + 1;
         }
     }
 
-    # BFS backward
+    # BFS backward: the first 8 cultures found
     var depth = 0;
     while (head < tail) {
         if (depth >= 8) { break; }
@@ -409,8 +420,7 @@ fn hadara_lineage(culture_id, out_buf, max) {
         for (var n = 0; n < ancestors; n = n + 1) {
             if (tail >= max) { break; }
             var aid = load64(tmp + n * 8);
-            if (load8(visited + aid) == 0) {
-                store8(visited + aid, 1);
+            if (_hadara_visit(visited, aid) == 1) {
                 store64(queue + tail * 8, aid);
                 store64(out_buf + tail * 8, aid);
                 tail = tail + 1;

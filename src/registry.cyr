@@ -1,6 +1,6 @@
 # registry.cyr -- In-memory culture registry
 #
-# Stores cultures in a heap-allocated array. Lookup by ID, scan
+# Stores cultures in a static array. Lookup by ID, scan
 # by status, region, or time period. Consumers call registry
 # functions to find cultures; culture records are accessed via
 # the accessor functions in culture.cyr.
@@ -11,13 +11,16 @@ enum RegistryConfig {
     REGISTRY_MAX = 256;
 }
 
+# Static storage, not a heap block: a first hadara_init() inside an allocation
+# scope (alloc_push / alloc_pop) would take the block from the caller's arena,
+# and the registry would go with the arena's next reset.
+var _hadara_registry_store[REGISTRY_MAX * CULTURE_SIZE / 8];
+
 var hadara_registry = 0;
 var hadara_count = 0;
 
 fn hadara_init() {
-    if (hadara_registry == 0) {
-        hadara_registry = alloc(REGISTRY_MAX * CULTURE_SIZE);
-    }
+    hadara_registry = &_hadara_registry_store;
     hadara_count = 0;
 }
 
@@ -54,6 +57,10 @@ fn hadara_get(id) {
 fn hadara_len() {
     return hadara_count;
 }
+
+# The registry copies nothing: hadara_add() and the hadara_set_*() calls keep the
+# pointers they are given. A string or an array handed to them must live as long
+# as the culture does. The cultures of seed.cyr are static throughout.
 
 # Set endonym on an existing culture
 fn hadara_set_endonym(id, ptr, len) {

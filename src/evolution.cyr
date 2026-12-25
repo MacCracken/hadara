@@ -22,22 +22,24 @@ enum TransitionLayout {
     TRANS_NEW = 24;
 }
 
-var _evo_log = 0;
+enum EvolutionConfig {
+    _EVO_MAX = 256;
+}
+
+# Static for the reason hadara_registry is (registry.cyr). The log needs no
+# hadara_evo_init() before the first transition; the call empties it.
+var _evo_store[_EVO_MAX * TRANS_SIZE / 8];
 var _evo_count = 0;
-var _evo_max = 256;
 
 fn hadara_evo_init() {
-    if (_evo_log == 0) {
-        _evo_log = alloc(_evo_max * TRANS_SIZE);
-    }
     _evo_count = 0;
 }
 
 # Record a status transition. Does NOT change the culture's current status —
 # call hadara_evolve() for that.
 fn hadara_evo_record(culture_id, year, old_status, new_status) {
-    if (_evo_count >= _evo_max) { return 0 - 1; }
-    var t = _evo_log + _evo_count * TRANS_SIZE;
+    if (_evo_count >= _EVO_MAX) { return 0 - 1; }
+    var t = &_evo_store + _evo_count * TRANS_SIZE;
     store64(t + TRANS_CULTURE, culture_id);
     store64(t + TRANS_YEAR, year);
     store64(t + TRANS_OLD, old_status);
@@ -66,7 +68,7 @@ fn hadara_evo_count() {
 fn hadara_evo_get(idx) {
     if (idx < 0) { return 0; }
     if (idx >= _evo_count) { return 0; }
-    return _evo_log + idx * TRANS_SIZE;
+    return &_evo_store + idx * TRANS_SIZE;
 }
 
 fn trans_culture(t) { return load64(t + TRANS_CULTURE); }
